@@ -245,7 +245,8 @@ body.nofx #bg, body.nofx #fx { display: none; }
 .envelope.open .env-card { opacity: 1; transform: translateY(-122px) scale(1); }
 .reveal .wish { margin: 26px 6px 18px; line-height: 1.55; font-style: italic; color: #ffe9b0; opacity: 0; transition: opacity 0.6s 1.4s; min-height: 3.2em; }
 .reveal .envelope.open ~ .wish, .reveal .envelope.open ~ .actions { opacity: 1; }
-.reveal .actions { opacity: 0; transition: opacity 0.6s 1.6s; }
+.reveal .actions { opacity: 0; transition: opacity 0.6s 1.6s; display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+.btn.share { color: var(--gold-300); background: rgba(255, 255, 255, 0.1); border: 1px solid var(--glass-border); box-shadow: none; }
 
 /* =====================================================================
    ADMIN

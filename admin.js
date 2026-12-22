@@ -73,11 +73,12 @@ async function copy(text) {
 async function createInvite() {
   const name = $("#inviteName").value.trim();
   if (!name) return toast("Nhập tên người nhận trước nhé");
+  const wish = $("#inviteWish").value.trim().slice(0, 200);
   const token = makeToken();
-  await set(ref(db, "invites/" + token), { name, used: false, prize: 0, prizeLabel: "", usedAt: null, createdAt: Date.now() });
+  await set(ref(db, "invites/" + token), { name, used: false, prize: 0, prizeLabel: "", usedAt: null, createdAt: Date.now(), ...(wish ? { wish } : {}) });
   lastLink = linkFor(token);
   $("#linkText").textContent = name + " → " + lastLink;
-  $("#linkBox").classList.add("show"); $("#inviteName").value = "";
+  $("#linkBox").classList.add("show"); $("#inviteName").value = ""; $("#inviteWish").value = "";
   copy(lastLink);
 }
 
@@ -134,7 +135,7 @@ function renderRows() {
   for (const it of items) {
     const status = !it.used ? ["new", "Chưa quay"] : it.prizeLabel ? ["used", "Đã quay"] : ["pending", "Đang xử lý"];
     const tr = document.createElement("tr");
-    tr.innerHTML = `<td>${esc(it.name)}</td>
+    tr.innerHTML = `<td>${esc(it.name)}${it.wish ? ` <span title="${esc(it.wish)}">💌</span>` : ""}</td>
       <td>${it.prizeLabel ? esc(it.prizeLabel) : "–"}</td>
       <td>${it.usedAt ? new Date(it.usedAt).toLocaleString("vi-VN") : "–"}</td>
       <td><span class="badge ${status[0]}">${status[1]}</span></td>

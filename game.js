@@ -24,7 +24,6 @@ const WISHES = [
   "An khang thịnh vượng, phát tài phát lộc, vạn sự hanh thông!",
   "Tết đến xuân về, chúc bạn luôn xinh đẹp, mạnh khỏe, hạnh phúc ngập tràn!",
 ];
-const wish = () => "“" + WISHES[(Math.random() * WISHES.length) | 0] + "”";
 
 /* ====================== Trạng thái ====================== */
 const token = new URLSearchParams(location.search).get("token");
@@ -34,6 +33,7 @@ let rot = 0;
 let spinning = false;
 let ledMode = "idle"; // idle | spin | win
 let fxOn = localStorage.getItem("tetFx") !== "0";
+let currentWish = "";
 
 const els = {
   greeting: $("#greeting"), spin: $("#spinBtn"), pointer: $("#pointer"), canvas: $("#wheel"), stage: $("#stage"),
@@ -532,7 +532,8 @@ function countUp(value, label) {
 function openReveal(value, label, fresh) {
   els.envelope.classList.remove("open");
   els.modalTitle.textContent = value ? "Chúc mừng bạn nhận được" : "Lộc may mắn đang chờ bạn";
-  els.modalAmount.textContent = ""; els.modalWish.textContent = wish();
+  els.modalAmount.textContent = ""; currentWish = invite?.wish ? invite.wish : WISHES[(Math.random() * WISHES.length) | 0];
+  els.modalWish.textContent = "“" + currentWish + "”";
   els.modalBg.classList.add("open");
   setTimeout(() => { els.envelope.classList.add("open"); if (fresh) Sound.win(); }, 500);
   setTimeout(() => { countUp(value, label); if (fresh && value) celebrate(value); }, 1250);
@@ -563,6 +564,97 @@ function celebrate(value) {
   })();
 }
 
+/* ====================== Ảnh chia sẻ kết quả ====================== */
+function toast(msg) {
+  const t = $("#toast"); t.textContent = msg; t.classList.add("show");
+  clearTimeout(toast.id); toast.id = setTimeout(() => t.classList.remove("show"), 2400);
+}
+function wrapLines(ctx, text, maxW) {
+  const words = text.split(/\s+/), lines = []; let line = "";
+  for (const w of words) {
+    const test = line ? line + " " + w : w;
+    if (ctx.measureText(test).width > maxW && line) { lines.push(line); line = w; } else line = test;
+  }
+  if (line) lines.push(line);
+  return lines;
+}
+function drawLantern(ctx, x, y, s) {
+  ctx.strokeStyle = "#f5b83d"; ctx.lineWidth = 3 * s; ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, y); ctx.stroke();
+  const g = ctx.createRadialGradient(x - 14 * s, y + 30 * s, 4, x, y + 50 * s, 60 * s);
+  g.addColorStop(0, "#ff6a5a"); g.addColorStop(0.6, "#d4141d"); g.addColorStop(1, "#8c0a12");
+  ctx.save(); ctx.shadowColor = "rgba(255,110,60,.7)"; ctx.shadowBlur = 40 * s;
+  ctx.fillStyle = g; ctx.beginPath(); ctx.ellipse(x, y + 50 * s, 44 * s, 52 * s, 0, 0, TWO_PI); ctx.fill(); ctx.restore();
+  ctx.fillStyle = "#f5b83d"; ctx.fillRect(x - 24 * s, y - 4 * s, 48 * s, 10 * s); ctx.fillRect(x - 24 * s, y + 96 * s, 48 * s, 10 * s);
+  ctx.fillRect(x - 2 * s, y + 106 * s, 4 * s, 40 * s);
+}
+async function buildShareImage(name, label, text) {
+  try { await Promise.all(['900 100px "Playfair Display"', '700 100px "Dancing Script"', '500 40px "Be Vietnam Pro"'].map((f) => document.fonts.load(f))); } catch (_) {}
+  const Wd = 1080, Ht = 1350, cv = document.createElement("canvas"); cv.width = Wd; cv.height = Ht;
+  const c = cv.getContext("2d");
+  const bg = c.createRadialGradient(Wd / 2, 380, 60, Wd / 2, 500, 1100);
+  bg.addColorStop(0, "#c4161f"); bg.addColorStop(0.55, "#7a0b14"); bg.addColorStop(1, "#2f0206");
+  c.fillStyle = bg; c.fillRect(0, 0, Wd, Ht);
+  // họa tiết + sao
+  c.strokeStyle = "rgba(255,224,138,.07)"; c.lineWidth = 2;
+  for (let x = 0; x < Wd + 60; x += 60) for (let y = 0; y < Ht + 60; y += 60) { c.beginPath(); c.arc(x, y, 26, 0, TWO_PI); c.stroke(); }
+  c.fillStyle = "#fff3c4";
+  for (let i = 0; i < 70; i++) { c.globalAlpha = rand(0.2, 0.8); star(c, rand(0, Wd), rand(0, Ht), rand(3, 10)); }
+  c.globalAlpha = 1;
+  // khung vàng
+  c.strokeStyle = "#f5b83d"; c.lineWidth = 8; c.beginPath(); c.roundRect(36, 36, Wd - 72, Ht - 72, 36); c.stroke();
+  c.strokeStyle = "rgba(255,224,138,.45)"; c.lineWidth = 2; c.beginPath(); c.roundRect(56, 56, Wd - 112, Ht - 112, 26); c.stroke();
+  drawLantern(c, 150, 70, 1.1); drawLantern(c, Wd - 150, 70, 1.1); drawLantern(c, 270, 56, 0.7); drawLantern(c, Wd - 270, 56, 0.7);
+
+  c.textAlign = "center"; c.textBaseline = "alphabetic";
+  const gold = c.createLinearGradient(0, 0, Wd, 0);
+  gold.addColorStop(0, "#d99a25"); gold.addColorStop(0.5, "#fff3b0"); gold.addColorStop(1, "#d99a25");
+  c.shadowColor = "rgba(0,0,0,.45)"; c.shadowBlur = 14; c.shadowOffsetY = 4;
+  c.fillStyle = gold; c.font = '900 92px "Playfair Display", serif'; c.fillText("LÌ XÌ TẾT 2027", Wd / 2, 330);
+  c.shadowBlur = 0; c.shadowOffsetY = 0;
+  c.fillStyle = "#ffe08a"; c.font = '500 34px "Be Vietnam Pro", sans-serif'; c.fillText("XUÂN ĐINH MÙI · AN KHANG THỊNH VƯỢNG", Wd / 2, 385);
+
+  c.fillStyle = "#fff4d6"; c.font = '500 44px "Be Vietnam Pro", sans-serif'; c.fillText("Chúc mừng", Wd / 2, 490);
+  let nameSize = 130; c.font = `700 ${nameSize}px "Dancing Script", cursive`;
+  while (c.measureText(name).width > 880 && nameSize > 50) { nameSize -= 6; c.font = `700 ${nameSize}px "Dancing Script", cursive`; }
+  c.fillStyle = "#ffe08a"; c.shadowColor = "rgba(255,200,80,.6)"; c.shadowBlur = 24; c.fillText(name, Wd / 2, 620); c.shadowBlur = 0;
+
+  // thẻ lì xì
+  const cx = 110, cy = 680, cw = Wd - 220, ch = 330;
+  const card = c.createLinearGradient(0, cy, 0, cy + ch);
+  card.addColorStop(0, "#fff6d0"); card.addColorStop(0.6, "#ffe08a"); card.addColorStop(1, "#f5b83d");
+  c.shadowColor = "rgba(0,0,0,.5)"; c.shadowBlur = 40; c.shadowOffsetY = 14;
+  c.fillStyle = card; c.beginPath(); c.roundRect(cx, cy, cw, ch, 36); c.fill(); c.shadowBlur = 0; c.shadowOffsetY = 0;
+  c.strokeStyle = "#fff0b0"; c.lineWidth = 5; c.stroke();
+  c.fillStyle = "#6b0a12"; c.font = '700 38px "Be Vietnam Pro", sans-serif'; c.fillText(label === "Chúc may mắn" ? "Lộc may mắn đang chờ bạn" : "đã nhận được lì xì", Wd / 2, cy + 85);
+  let aSize = 170; c.font = `900 ${aSize}px "Playfair Display", serif`;
+  while (c.measureText(label).width > cw - 80 && aSize > 60) { aSize -= 8; c.font = `900 ${aSize}px "Playfair Display", serif`; }
+  c.fillStyle = "#a30f1a"; c.shadowColor = "rgba(255,255,255,.7)"; c.shadowOffsetY = 4; c.fillText(label, Wd / 2, cy + 235); c.shadowOffsetY = 0; c.shadowColor = "transparent";
+
+  // lời chúc
+  c.fillStyle = "#ffe9b0"; c.font = 'italic 500 40px "Be Vietnam Pro", sans-serif';
+  const lines = wrapLines(c, "“" + text + "”", 800).slice(0, 5);
+  lines.forEach((l, i) => c.fillText(l, Wd / 2, 1105 + i * 58));
+
+  c.fillStyle = "rgba(255,224,138,.8)"; c.font = '500 28px "Be Vietnam Pro", sans-serif';
+  c.fillText("🧧 " + location.host + location.pathname.replace(/index\.html$/, ""), Wd / 2, Ht - 80);
+  return new Promise((res) => cv.toBlob(res, "image/png"));
+}
+async function shareResult() {
+  if (!invite || !invite.prizeLabel) return;
+  toast("Đang tạo ảnh... 🎨");
+  try {
+    const blob = await buildShareImage(invite.name, invite.prizeLabel, currentWish || invite.wish || WISHES[0]);
+    const file = new File([blob], "li-xi-tet-2027.png", { type: "image/png" });
+    if (navigator.canShare && navigator.canShare({ files: [file] })) {
+      try { await navigator.share({ files: [file], title: "Lì xì Tết 2027", text: `${invite.name} vừa nhận ${invite.prizeLabel} lì xì Tết 2027! 🧧` }); return; }
+      catch (e) { if (e.name === "AbortError") return; }
+    }
+    const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "li-xi-tet-2027.png";
+    document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+    toast("Đã lưu ảnh, hãy gửi cho mọi người nhé ✔");
+  } catch (e) { console.error(e); toast("Không tạo được ảnh, thử lại nhé"); }
+}
+
 /* ====================== Khởi động ====================== */
 function applyFx() { document.body.classList.toggle("nofx", !fxOn); }
 
@@ -570,6 +662,7 @@ function initUI() {
   $("#modalClose").onclick = () => els.modalBg.classList.remove("open");
   $("#reviewBtn").onclick = () => { Sound.start(); openReveal(Number(invite?.prize) || 0, invite?.prizeLabel || "", false); };
   els.spin.onclick = spin;
+  $("#shareBtn").onclick = shareResult; $("#shareBtn2").onclick = shareResult;
 
   const speed = $("#petalSpeed");
   speed.value = petalSpeed; $("#speedVal").textContent = petalSpeed.toFixed(1) + "x";
