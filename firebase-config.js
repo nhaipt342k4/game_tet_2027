@@ -13,7 +13,7 @@ export const firebaseConfig = {
 };
 
 // Mã PIN vào trang admin.html. Chỉ là khóa phía trình duyệt, phù hợp việc gia đình.
-export const ADMIN_PIN = "307295";
+export const ADMIN_PIN = "2027";
 
 export const isConfigured = () =>
   !!firebaseConfig.apiKey &&
