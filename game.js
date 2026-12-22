@@ -325,10 +325,10 @@ function drawWheel(time) {
     wctx.save(); wctx.translate(c, c); wctx.rotate(a0 + seg / 2); wctx.textBaseline = "middle"; wctx.textAlign = "right";
     const fs = Math.max(12, S * (n > 8 ? 0.05 : 0.06));
     if (v === 0) {
-      wctx.font = `900 ${fs * 0.72}px "Be Vietnam Pro", sans-serif`; wctx.fillStyle = "#ffe08a";
+      wctx.font = `900 ${fs * 0.72}px "Baloo 2", sans-serif`; wctx.fillStyle = "#ffe08a";
       wctx.fillText("🍀 May mắn", r2 - S * 0.035, 0);
     } else {
-      wctx.font = `900 ${fs}px "Be Vietnam Pro", sans-serif`;
+      wctx.font = `800 ${fs * 1.1}px "Baloo 2", sans-serif`;
       wctx.lineWidth = 3; wctx.strokeStyle = kind === "gold" ? "rgba(255,255,255,.35)" : "rgba(0,0,0,.4)"; wctx.lineJoin = "round";
       const txt = shortLabel(v); wctx.strokeText(txt, r2 - S * 0.035, 0);
       wctx.fillStyle = kind === "gold" ? "#7a0a12" : "#ffe08a"; wctx.fillText(txt, r2 - S * 0.035, 0);
@@ -362,7 +362,7 @@ function drawWheel(time) {
   const hub = wctx.createRadialGradient(c - 6, c - 8, 2, c, c, S * 0.088);
   hub.addColorStop(0, "#ff6a5a"); hub.addColorStop(1, "#8c0a12");
   wctx.beginPath(); wctx.arc(c, c, S * 0.088, 0, TWO_PI); wctx.fillStyle = hub; wctx.fill();
-  wctx.fillStyle = "#ffe08a"; wctx.font = `900 ${S * 0.042}px "Playfair Display", serif`; wctx.textAlign = "center"; wctx.textBaseline = "middle";
+  wctx.fillStyle = "#ffe08a"; wctx.font = `900 ${S * 0.042}px "Baloo 2", serif`; wctx.textAlign = "center"; wctx.textBaseline = "middle";
   wctx.fillText("LỘC", c, c + 1);
   if (!spinning) { // vòng sáng lan tỏa nhắc người chơi bấm quay
     const t = (time % 2200) / 2200;
@@ -437,7 +437,7 @@ function setSpinLabel(text, busy = false) { els.spin.textContent = text; els.spi
 
 function render() {
   els.resultCard.hidden = true; els.spin.disabled = true; setSpinLabel("🧧 QUAY NGAY"); $("#luckBadge").hidden = true;
-  if (!isConfigured()) return setGreeting("⚙️ Chưa cấu hình Firebase. Hãy dán config vào <b style='font:700 1rem Be Vietnam Pro'>firebase-config.js</b>.", true);
+  if (!isConfigured()) return setGreeting("⚙️ Chưa cấu hình Firebase. Hãy dán config vào <b style='font:700 1rem Nunito'>firebase-config.js</b>.", true);
   if (!token) return setGreeting("Link không hợp lệ, vui lòng xin link mới từ chủ nhà 🧧", true);
   if (invite === undefined) return setGreeting("Đang tải lì xì của bạn...");
   if (invite === null) return setGreeting("Link không hợp lệ, vui lòng xin link mới từ chủ nhà 🧧", true);
@@ -596,7 +596,7 @@ function drawLantern(ctx, x, y, s) {
   ctx.fillRect(x - 2 * s, y + 106 * s, 4 * s, 40 * s);
 }
 async function buildShareImage(name, label, text) {
-  try { await Promise.all(['900 100px "Playfair Display"', '700 100px "Dancing Script"', '500 40px "Be Vietnam Pro"'].map((f) => document.fonts.load(f))); } catch (_) {}
+  try { await Promise.all(['800 100px "Baloo 2"', '400 100px "Pacifico"', '500 40px "Nunito"'].map((f) => document.fonts.load(f))); } catch (_) {}
   const Wd = 1080, Ht = 1350, cv = document.createElement("canvas"); cv.width = Wd; cv.height = Ht;
   const c = cv.getContext("2d");
   const bg = c.createRadialGradient(Wd / 2, 380, 60, Wd / 2, 500, 1100);
@@ -617,13 +617,13 @@ async function buildShareImage(name, label, text) {
   const gold = c.createLinearGradient(0, 0, Wd, 0);
   gold.addColorStop(0, "#d99a25"); gold.addColorStop(0.5, "#fff3b0"); gold.addColorStop(1, "#d99a25");
   c.shadowColor = "rgba(0,0,0,.45)"; c.shadowBlur = 14; c.shadowOffsetY = 4;
-  c.fillStyle = gold; c.font = '900 92px "Playfair Display", serif'; c.fillText("LÌ XÌ TẾT 2027", Wd / 2, 330);
+  c.fillStyle = gold; c.font = '900 92px "Baloo 2", serif'; c.fillText("LÌ XÌ TẾT 2027", Wd / 2, 330);
   c.shadowBlur = 0; c.shadowOffsetY = 0;
-  c.fillStyle = "#ffe08a"; c.font = '500 34px "Be Vietnam Pro", sans-serif'; c.fillText("XUÂN ĐINH MÙI · AN KHANG THỊNH VƯỢNG", Wd / 2, 385);
+  c.fillStyle = "#ffe08a"; c.font = '500 34px "Nunito", sans-serif'; c.fillText("XUÂN ĐINH MÙI · AN KHANG THỊNH VƯỢNG", Wd / 2, 385);
 
-  c.fillStyle = "#fff4d6"; c.font = '500 44px "Be Vietnam Pro", sans-serif'; c.fillText("Chúc mừng", Wd / 2, 490);
-  let nameSize = 130; c.font = `700 ${nameSize}px "Dancing Script", cursive`;
-  while (c.measureText(name).width > 880 && nameSize > 50) { nameSize -= 6; c.font = `700 ${nameSize}px "Dancing Script", cursive`; }
+  c.fillStyle = "#fff4d6"; c.font = '500 44px "Nunito", sans-serif'; c.fillText("Chúc mừng", Wd / 2, 490);
+  let nameSize = 130; c.font = `400 ${nameSize}px "Pacifico", cursive`;
+  while (c.measureText(name).width > 880 && nameSize > 50) { nameSize -= 6; c.font = `400 ${nameSize}px "Pacifico", cursive`; }
   c.fillStyle = "#ffe08a"; c.shadowColor = "rgba(255,200,80,.6)"; c.shadowBlur = 24; c.fillText(name, Wd / 2, 620); c.shadowBlur = 0;
 
   // thẻ lì xì
@@ -633,17 +633,17 @@ async function buildShareImage(name, label, text) {
   c.shadowColor = "rgba(0,0,0,.5)"; c.shadowBlur = 40; c.shadowOffsetY = 14;
   c.fillStyle = card; c.beginPath(); c.roundRect(cx, cy, cw, ch, 36); c.fill(); c.shadowBlur = 0; c.shadowOffsetY = 0;
   c.strokeStyle = "#fff0b0"; c.lineWidth = 5; c.stroke();
-  c.fillStyle = "#6b0a12"; c.font = '700 38px "Be Vietnam Pro", sans-serif'; c.fillText(label === "Chúc may mắn" ? "Lộc may mắn đang chờ bạn" : "đã nhận được lì xì", Wd / 2, cy + 85);
-  let aSize = 170; c.font = `900 ${aSize}px "Playfair Display", serif`;
-  while (c.measureText(label).width > cw - 80 && aSize > 60) { aSize -= 8; c.font = `900 ${aSize}px "Playfair Display", serif`; }
+  c.fillStyle = "#6b0a12"; c.font = '700 38px "Nunito", sans-serif'; c.fillText(label === "Chúc may mắn" ? "Lộc may mắn đang chờ bạn" : "đã nhận được lì xì", Wd / 2, cy + 85);
+  let aSize = 170; c.font = `900 ${aSize}px "Baloo 2", serif`;
+  while (c.measureText(label).width > cw - 80 && aSize > 60) { aSize -= 8; c.font = `900 ${aSize}px "Baloo 2", serif`; }
   c.fillStyle = "#a30f1a"; c.shadowColor = "rgba(255,255,255,.7)"; c.shadowOffsetY = 4; c.fillText(label, Wd / 2, cy + 235); c.shadowOffsetY = 0; c.shadowColor = "transparent";
 
   // lời chúc
-  c.fillStyle = "#ffe9b0"; c.font = 'italic 500 40px "Be Vietnam Pro", sans-serif';
+  c.fillStyle = "#ffe9b0"; c.font = 'italic 500 40px "Nunito", sans-serif';
   const lines = wrapLines(c, "“" + text + "”", 800).slice(0, 5);
   lines.forEach((l, i) => c.fillText(l, Wd / 2, 1105 + i * 58));
 
-  c.fillStyle = "rgba(255,224,138,.8)"; c.font = '500 28px "Be Vietnam Pro", sans-serif';
+  c.fillStyle = "rgba(255,224,138,.8)"; c.font = '500 28px "Nunito", sans-serif';
   c.fillText("🧧 " + location.host + location.pathname.replace(/index\.html$/, ""), Wd / 2, Ht - 80);
   return new Promise((res) => cv.toBlob(res, "image/png"));
 }
@@ -741,12 +741,17 @@ const TREE_SVG = `<svg viewBox="0 0 260 250" class="tree-svg" aria-hidden="true"
   <use href="#bud" x="58" y="74" width="14" height="14" /><use href="#bud" x="220" y="70" width="14" height="14" /><use href="#bud" x="126" y="4" width="14" height="14" />
 </svg>`;
 
-function openMg() { Sound.start(); mgBg.classList.add("open"); mgStep1(); }
+async function mgSwap(html) {
+  if (mgBox.innerHTML.trim()) { mgBox.classList.add("swap-out"); await sleep(230); }
+  mgBox.innerHTML = html; mgBox.classList.remove("swap-out"); mgBox.classList.add("swap-in");
+  setTimeout(() => mgBox.classList.remove("swap-in"), 700);
+}
+function openMg() { Sound.start(); mgBox.innerHTML = ""; mgBg.classList.add("open"); mgStep1(); }
 function closeMg() { disableMotion(); mgBg.classList.remove("open"); }
 function skipMg() { finishMg(0, null); }
 
-function mgStep1() {
-  mgBox.innerHTML = `
+async function mgStep1() {
+  await mgSwap(`
     <div class="mg-kicker">Bước 1 / 2</div>
     <h2 class="gold-text mg-title">Lắc cây mai 🌸</h2>
     <p class="mg-desc" id="mgDesc">Bấm <b>Bắt đầu</b>, rồi chạm thật nhanh vào cây (hoặc lắc điện thoại) để rụng thật nhiều lộc!</p>
@@ -754,7 +759,7 @@ function mgStep1() {
     <div class="mg-meter"><i id="mgFill"></i><span id="mgCount">0</span></div>
     <div class="mg-time" id="mgTime">6.0s</div>
     <button class="btn mg-btn" id="mgStart">🌸 Bắt đầu</button>
-    <button class="btn-ghost mg-skip" id="mgSkip">Bỏ qua</button>`;
+    <button class="btn-ghost mg-skip" id="mgSkip">Bỏ qua</button>`);
   const tree = $("#mgTree"), svg = tree.querySelector("svg"), fill = $("#mgFill"), cnt = $("#mgCount"), time = $("#mgTime"), btn = $("#mgStart");
   const DUR = 6000, ICONS = ["🌸", "🌼", "🪙", "🧧", "🌸"];
   let count = 0, running = false;
@@ -790,8 +795,8 @@ function mgStep1() {
   };
 }
 
-function mgStep2(shakeStars) {
-  mgBox.innerHTML = `
+async function mgStep2(shakeStars) {
+  await mgSwap(`
     <div class="mg-kicker">Bước 2 / 2</div>
     <h2 class="gold-text mg-title">Xin xăm đầu năm 🎋</h2>
     <p class="mg-desc" id="mgDesc">Lắc ống xăm 3 lần (chạm nút hoặc lắc điện thoại) để xin một quẻ may mắn.</p>
@@ -804,7 +809,7 @@ function mgStep2(shakeStars) {
     <div class="dots" id="dots"><i></i><i></i><i></i></div>
     <div id="fortuneBox"></div>
     <button class="btn mg-btn" id="mgShake">🎋 Lắc ống xăm</button>
-    <button class="btn-ghost mg-skip" id="mgSkip">Bỏ qua</button>`;
+    <button class="btn-ghost mg-skip" id="mgSkip">Bỏ qua</button>`);
   const tube = $("#tube"), dots = [...$("#dots").children], btn = $("#mgShake");
   $("#mgSkip").onclick = () => finishMg(shakeStars, null);
   let n = 0, busy = false;

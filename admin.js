@@ -18,7 +18,21 @@ function toast(msg) {
 
 /* ---------- Đăng nhập (Firebase Authentication) ---------- */
 let auth;
-const showApp = (on) => { $("#gate").style.display = on ? "none" : "grid"; $("#app").hidden = !on; };
+let firstAuth = true;
+function showApp(on) {
+  const g = $("#gate"), app = $("#app");
+  if (on) {
+    g.classList.add("leaving"); setTimeout(() => (g.style.display = "none"), firstAuth ? 0 : 560);
+    app.hidden = false; app.classList.add("enter");
+  } else {
+    g.style.display = "grid"; app.hidden = true;
+    requestAnimationFrame(() => requestAnimationFrame(() => g.classList.remove("hold", "leaving")));
+  }
+  firstAuth = false;
+}
+const syncFilled = () => document.querySelectorAll(".field").forEach((f) => f.classList.toggle("filled", !!f.querySelector("input").value));
+["input", "change", "animationstart"].forEach((ev) => document.addEventListener(ev, syncFilled, true));
+[100, 400, 900, 1800].forEach((ms) => setTimeout(syncFilled, ms));
 const AUTH_ERR = {
   "auth/invalid-credential": "Sai email hoặc mật khẩu",
   "auth/wrong-password": "Sai email hoặc mật khẩu",
@@ -181,6 +195,7 @@ async function clearHistory() {
 /* ---------- Khởi động (đặt cuối file để mọi biến đã khởi tạo) ---------- */
 if (!isConfigured()) {
   $("#loginErr").textContent = "Chưa cấu hình Firebase: hãy dán config vào firebase-config.js";
+  $("#gate").classList.remove("hold");
 } else {
   const app = initializeApp(firebaseConfig);
   auth = getAuth(app); db = getDatabase(app);
