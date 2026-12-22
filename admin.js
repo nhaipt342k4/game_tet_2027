@@ -1,6 +1,6 @@
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import { getDatabase, ref, onValue, set, update, remove } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
-import { firebaseConfig, ADMIN_PIN, isConfigured } from "./firebase-config.js";
+import { firebaseConfig, ADMIN_PIN, isConfigured } from "./firebase-config.js?v=3";
 
 const $ = (s) => document.querySelector(s);
 const fmt = (n) => Number(n || 0).toLocaleString("vi-VN") + "đ";
