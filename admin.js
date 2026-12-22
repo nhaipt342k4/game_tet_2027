@@ -1,6 +1,7 @@
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import { getDatabase, ref, onValue, set, update, remove } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
-import { firebaseConfig, ADMIN_PIN, isConfigured } from "./firebase-config.js?v=3";
+import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import { firebaseConfig, isConfigured } from "./firebase-config.js?v=4";
 
 const $ = (s) => document.querySelector(s);
 const fmt = (n) => Number(n || 0).toLocaleString("vi-VN") + "đ";
@@ -15,14 +16,33 @@ function toast(msg) {
   clearTimeout(toast.id); toast.id = setTimeout(() => t.classList.remove("show"), 2200);
 }
 
-/* ---------- Cổng PIN ---------- */
-function unlock() { $("#gate").hidden = true; $("#gate").style.display = "none"; $("#app").hidden = false; start(); }
-const tryPin = () => {
-  if ($("#pin").value === ADMIN_PIN) { sessionStorage.setItem("tetAdmin", "1"); unlock(); }
-  else { $("#pinErr").textContent = "Sai mã PIN"; $("#pin").value = ""; }
+/* ---------- Đăng nhập (Firebase Authentication) ---------- */
+let auth;
+const showApp = (on) => { $("#gate").style.display = on ? "none" : "grid"; $("#app").hidden = !on; };
+const AUTH_ERR = {
+  "auth/invalid-credential": "Sai email hoặc mật khẩu",
+  "auth/wrong-password": "Sai email hoặc mật khẩu",
+  "auth/user-not-found": "Sai email hoặc mật khẩu",
+  "auth/invalid-email": "Email không hợp lệ",
+  "auth/too-many-requests": "Thử sai quá nhiều lần, hãy đợi vài phút rồi thử lại",
+  "auth/network-request-failed": "Lỗi mạng, hãy thử lại",
+  "auth/operation-not-allowed": "Chưa bật Email/Password trong Firebase Authentication",
 };
-$("#pinBtn").onclick = tryPin;
-$("#pin").addEventListener("keydown", (e) => e.key === "Enter" && tryPin());
+async function login() {
+  const email = $("#email").value.trim(), pw = $("#password").value;
+  if (!email || !pw) return ($("#loginErr").textContent = "Nhập email và mật khẩu");
+  $("#loginBtn").disabled = true; $("#loginErr").textContent = "";
+  try { await signInWithEmailAndPassword(auth, email, pw); }
+  catch (e) { $("#loginErr").textContent = AUTH_ERR[e.code] || "Lỗi đăng nhập: " + e.code; $("#password").value = ""; }
+  finally { $("#loginBtn").disabled = false; }
+}
+async function denied() { // đăng nhập được nhưng không phải tài khoản chủ nhà
+  sessionStorage.setItem("tetDenied", "1"); await signOut(auth); location.reload();
+}
+$("#loginBtn").onclick = login;
+$("#password").addEventListener("keydown", (e) => e.key === "Enter" && login());
+$("#email").addEventListener("keydown", (e) => e.key === "Enter" && $("#password").focus());
+$("#logoutBtn").onclick = async () => { await signOut(auth); location.reload(); };
 
 /* ---------- Chính ---------- */
 let db, invites = {}, prizeDraft = DEFAULT_PRIZES.map((p) => ({ ...p })), lastLink = "";
@@ -30,8 +50,6 @@ let started = false, prizesDirty = false;
 
 function start() {
   if (started) return; started = true;
-  if (!isConfigured()) { toast("Chưa dán Firebase config vào firebase-config.js"); alert("Chưa cấu hình Firebase. Hãy dán config vào firebase-config.js"); return; }
-  db = getDatabase(initializeApp(firebaseConfig));
 
   onValue(ref(db, "settings"), (snap) => {
     const s = snap.val() || {};
@@ -42,7 +60,7 @@ function start() {
       renderPrizes();
     }
   });
-  onValue(ref(db, "invites"), (snap) => { invites = snap.val() || {}; renderRows(); });
+  onValue(ref(db, "invites"), (snap) => { invites = snap.val() || {}; renderRows(); }, denied);
 
   renderPrizes();
   $("#createBtn").onclick = createInvite;
@@ -159,5 +177,16 @@ async function clearHistory() {
   await update(ref(db, "invites"), patch); toast("Đã xóa lịch sử");
 }
 
-/* ---------- Tự đăng nhập nếu phiên còn hiệu lực (đặt cuối file để mọi biến đã khởi tạo) ---------- */
-if (sessionStorage.getItem("tetAdmin") === "1") unlock();
+/* ---------- Khởi động (đặt cuối file để mọi biến đã khởi tạo) ---------- */
+if (!isConfigured()) {
+  $("#loginErr").textContent = "Chưa cấu hình Firebase: hãy dán config vào firebase-config.js";
+} else {
+  const app = initializeApp(firebaseConfig);
+  auth = getAuth(app); db = getDatabase(app);
+  if (sessionStorage.getItem("tetDenied")) { sessionStorage.removeItem("tetDenied"); $("#loginErr").textContent = "Tài khoản này không có quyền quản trị"; }
+  onAuthStateChanged(auth, (user) => {
+    if (user) { $("#userEmail").textContent = user.email; showApp(true); start(); }
+    else if (started) location.reload();
+    else showApp(false);
+  });
+}

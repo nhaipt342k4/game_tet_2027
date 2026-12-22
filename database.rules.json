@@ -1,0 +1,21 @@
+{
+  "rules": {
+    "settings": {
+      ".read": true,
+      ".write": "auth.uid === 'DAN_UID_ADMIN_VAO_DAY'",
+      "remainingBudget": {
+        ".write": "auth.uid === 'DAN_UID_ADMIN_VAO_DAY' || (newData.isNumber() && data.isNumber() && newData.val() >= 0 && newData.val() < data.val())",
+        ".validate": "newData.isNumber() && newData.val() >= 0"
+      }
+    },
+    "invites": {
+      ".read": "auth.uid === 'DAN_UID_ADMIN_VAO_DAY'",
+      ".write": "auth.uid === 'DAN_UID_ADMIN_VAO_DAY'",
+      "$token": {
+        ".read": true,
+        ".write": "data.exists() && newData.exists() && newData.child('name').val() === data.child('name').val() && ((data.child('used').val() === false && newData.child('used').val() === true) || (data.child('used').val() === true && (data.child('prizeLabel').val() === '' || !data.child('prizeLabel').exists()) && ((newData.child('used').val() === true && newData.child('prizeLabel').val() !== '') || (newData.child('used').val() === false && (newData.child('prizeLabel').val() === '' || !newData.child('prizeLabel').exists())))))",
+        ".validate": "newData.hasChildren(['name', 'used'])"
+      }
+    }
+  }
+}
