@@ -862,7 +862,7 @@ function closeMg() { disableMotion(); mgBg.classList.remove("open"); }
 /* --- khung chung của các trò --- */
 const mgHead = (info, title, desc) => `<div class="mg-kicker">Trò ${info.i + 1} / ${info.n} · chơi càng giỏi càng may mắn</div>
   <div class="mg-luck">May mắn: <b>${"✨".repeat(Math.min(MG_CAP, luckSoFar())) || "–"}</b></div>
-  <h2 class="gold-text mg-title">${title}</h2><p class="mg-desc" id="mgDesc">${desc}</p>`;
+  <h2 class="mg-title">${title.replace(/^(.*?)\s*(\S+)$/, '<span class="gold-text">$1</span> <span class="mg-emo">$2</span>')}</h2><p class="mg-desc" id="mgDesc">${desc}</p>`;
 const MG_SKIP = `<button class="btn-ghost mg-skip" id="mgSkip">Bỏ qua các trò còn lại</button>`;
 function mgCtl() {
   const S = { aborted: false }; S.done = new Promise((r) => (S.resolve = r));

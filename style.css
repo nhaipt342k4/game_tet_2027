@@ -408,7 +408,7 @@ body.admin #amb { position: fixed; inset: 0; width: 100%; height: 100%; pointer-
 .field.filled em, .field input:-webkit-autofill + em { top: 14px; transform: none; font-size: 0.7rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--gold-300); }
 
 /* ---------- Phông thư pháp: Great Vibes cho tiêu đề & tên ---------- */
-.hero-title .gold-text, .login-title, .mg-title, .admin-page h1.title, .fortune .f-tier {
+.hero-title .gold-text, .login-title, .mg-title, .mg-title .gold-text, .admin-page h1.title, .fortune .f-tier {
   font-family: "Great Vibes", cursive; font-weight: 400; letter-spacing: 0.01em;
 }
 .hero-title .line1 { font-size: clamp(2.2rem, 10vw, 3.3rem); }
@@ -423,7 +423,7 @@ body.admin #amb { position: fixed; inset: 0; width: 100%; height: 100%; pointer-
 body { font-weight: 500; }
 
 /* Vàng sáng hơn cho nét thư pháp mảnh */
-.hero-title .gold-text, .login-title, .mg-title, .admin-page h1.title {
+.hero-title .gold-text, .login-title, .mg-title .gold-text, .admin-page h1.title {
   background-image: linear-gradient(100deg, #ffcf5a 8%, #fff4c2 32%, #ffe08a 52%, #fffbe6 68%, #ffcf5a 92%);
   background-size: 250% 100%;
   filter: drop-shadow(0 2px 5px rgba(60, 0, 0, 0.55)) drop-shadow(0 0 12px rgba(255, 190, 70, 0.35));
@@ -508,3 +508,5 @@ body { font-weight: 500; }
 .pig.c1 .ck1, .pig.c2 .ck2, .pig.c3 .ck3 { opacity: 1; }
 .pig.c3 { filter: drop-shadow(0 0 18px rgba(255, 200, 70, 0.95)) saturate(1.3); }
 .pig-wrap .drop { font-size: 1.5rem; top: 40%; }
+
+.mg-emo { font-family: "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif; font-size: 0.75em; vertical-align: 0.05em; }
