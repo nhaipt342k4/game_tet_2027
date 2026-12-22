@@ -17,7 +17,6 @@ function toast(msg) {
 
 /* ---------- Cổng PIN ---------- */
 function unlock() { $("#gate").hidden = true; $("#gate").style.display = "none"; $("#app").hidden = false; start(); }
-if (sessionStorage.getItem("tetAdmin") === "1") unlock();
 const tryPin = () => {
   if ($("#pin").value === ADMIN_PIN) { sessionStorage.setItem("tetAdmin", "1"); unlock(); }
   else { $("#pinErr").textContent = "Sai mã PIN"; $("#pin").value = ""; }
@@ -158,3 +157,6 @@ async function clearHistory() {
   const patch = {}; used.forEach((t) => (patch[t] = null));
   await update(ref(db, "invites"), patch); toast("Đã xóa lịch sử");
 }
+
+/* ---------- Tự đăng nhập nếu phiên còn hiệu lực (đặt cuối file để mọi biến đã khởi tạo) ---------- */
+if (sessionStorage.getItem("tetAdmin") === "1") unlock();
