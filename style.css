@@ -752,3 +752,17 @@ body { font-weight: 500; }
 .rk1 span.rk em, .rk2 span.rk em, .rk3 span.rk em { color: #4a0a10; }
 .ic.crown { position: absolute; width: 30px; height: 19px; top: -15px; left: 50%; margin-left: -15px; animation: icFloat 2.8s ease-in-out infinite; }
 .board-list .am { font-size: 1.2rem; background: linear-gradient(100deg, #ffcf5a, #fff7cf 45%, #ffb02e); -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-fill-color: transparent; }
+
+/* ===== Phong bao Dê vàng — Xuân Đinh Mùi 2027 ===== */
+.env-card::before { content: none; }
+.env-card .env-goat { position: absolute; left: 50%; top: 50%; width: 150px; height: 150px; margin: -75px 0 0 -75px; opacity: .16; filter: none; pointer-events: none; }
+.env-card .env-goat use { }
+.env-emblem { left: 50%; top: 84%; width: 220px; margin-left: -110px; transform: translateY(-50%); z-index: 3; display: grid; justify-items: center; gap: 3px; pointer-events: none; }
+.env-emblem .ic { width: 46px; height: 46px; filter: drop-shadow(0 0 10px rgba(255, 200, 80, .8)) drop-shadow(0 2px 3px rgba(0,0,0,.5)); }
+.env-emblem em { font: 700 .62rem "Noto Serif Display", serif; font-style: normal; letter-spacing: .22em; color: #ffe08a; text-shadow: 0 1px 3px rgba(60,0,0,.7); }
+.env-emblem::before, .env-emblem::after { content: ""; position: absolute; top: 55%; width: 26px; height: 1.5px; background: linear-gradient(90deg, transparent, #ffe08a); }
+.env-emblem::before { left: -6px; } .env-emblem::after { right: -6px; transform: scaleX(-1); }
+.env-seal .ic { width: 38px; height: 38px; filter: drop-shadow(0 1px 1px rgba(255,255,255,.6)); }
+.env-seal .ic use { }
+.env-seal { background: radial-gradient(circle at 35% 28%, #a8121c, #6b0a12 70%); border-color: #ffe08a; }
+.year-badge .ic { filter: drop-shadow(0 0 4px rgba(255,200,80,.7)); }

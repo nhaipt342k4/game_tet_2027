@@ -15,6 +15,22 @@
       <linearGradient id="gRed" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff4a52"/><stop offset=".55" stop-color="#d4202a"/><stop offset="1" stop-color="#8c0a12"/></linearGradient>
       <linearGradient id="gGreen" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#9af0a8"/><stop offset=".5" stop-color="#2fb457"/><stop offset="1" stop-color="#0f6a31"/></linearGradient>
       <linearGradient id="gPurple" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffb3e6"/><stop offset=".5" stop-color="#d23fa0"/><stop offset="1" stop-color="#6a1450"/></linearGradient>
+            <symbol id="ic-goat" viewBox="0 0 100 100">
+        <g fill="url(#gGold)" stroke="#fff3b0" stroke-width="1.2" stroke-linejoin="round">
+          <path d="M42 36 C40 20 28 8 10 8 C22 14 28 24 34 40 Z"/>
+          <path d="M58 36 C60 20 72 8 90 8 C78 14 72 24 66 40 Z"/>
+          <path d="M38 24 C32 18 26 14 20 12 M62 24 C68 18 74 14 80 12" fill="none" stroke="#c98d1d" stroke-width="1.2" opacity=".7"/>
+          <path d="M36 50 C22 44 8 48 4 56 C14 62 28 60 38 56 Z"/>
+          <path d="M64 50 C78 44 92 48 96 56 C86 62 72 60 62 56 Z"/>
+          <path d="M34 36 C34 28 66 28 66 36 C68 52 62 66 57 74 C55 82 45 82 43 74 C38 66 32 52 34 36 Z"/>
+          <path d="M44 82 C42 88 46 96 50 98 C54 96 58 88 56 82 C53 85 47 85 44 82 Z"/>
+        </g>
+        <g fill="#7a0a12">
+          <path d="M39 47 C43 44 47 45 48 49 C44 51 41 51 39 47 Z"/><path d="M61 47 C57 44 53 45 52 49 C56 51 59 51 61 47 Z"/>
+          <ellipse cx="46" cy="72" rx="2" ry="3"/><ellipse cx="54" cy="72" rx="2" ry="3"/>
+        </g>
+        <path d="M50 34 L50 62" stroke="#c98d1d" stroke-width="1.4" opacity=".6"/>
+      </symbol>
       <symbol id="ic-env" viewBox="0 0 64 64"><rect x="9" y="14" width="46" height="38" rx="5" fill="url(#gRed)" stroke="url(#gGold)" stroke-width="2"/><path d="M9 19 L32 36 L55 19" fill="none" stroke="url(#gGold)" stroke-width="2.4" stroke-linejoin="round"/><path d="M12 17 L32 32 L52 17 Z" fill="#ff5a60" opacity=".35"/><circle cx="32" cy="36" r="8" fill="url(#gGold)" stroke="#fff3b0" stroke-width="1.2"/><path d="M32 30.5 v11 M27.5 34 h9 M28.5 38.5 h7" stroke="#8c0a12" stroke-width="1.8" stroke-linecap="round"/></symbol>
       <symbol id="ic-gift" viewBox="0 0 64 64"><rect x="10" y="28" width="44" height="26" rx="4" fill="url(#gPurple)" stroke="url(#gGold)" stroke-width="2"/><rect x="7" y="20" width="50" height="11" rx="4" fill="url(#gPurple)" stroke="url(#gGold)" stroke-width="2"/><rect x="28.5" y="20" width="7" height="34" fill="url(#gGold)"/><path d="M32 20 C22 6 10 12 20 20 Z M32 20 C42 6 54 12 44 20 Z" fill="url(#gGold)" stroke="#a8700f" stroke-width="1"/></symbol>
       <symbol id="ic-star" viewBox="0 0 64 64"><path d="M32 4 L38 26 L60 32 L38 38 L32 60 L26 38 L4 32 L26 26 Z" fill="url(#gGold)" stroke="#fff3b0" stroke-width="1.4" stroke-linejoin="round"/><path d="M50 8 L52 14 L58 16 L52 18 L50 24 L48 18 L42 16 L48 14 Z" fill="#fff6c8"/><circle cx="32" cy="32" r="4" fill="#fff"/></symbol>
@@ -68,7 +84,7 @@
   </svg>
 
   <main class="page">
-    <div class="year-badge rise" style="--i:.05s">🐐 XUÂN ĐINH MÙI</div>
+    <div class="year-badge rise" style="--i:.05s"><svg class="ic" style="width:18px;height:18px;vertical-align:-3px;margin-right:6px"><use href="#ic-goat"/></svg>XUÂN ĐINH MÙI</div>
     <h1 class="hero-title rise" style="--i:.15s">
       <span class="line1 gold-text">Vòng Quay Lì Xì</span>
       <span class="line2 gold-text">Tết 2027</span>
@@ -131,18 +147,20 @@
         <div class="env-back"></div>
         <div class="env-card">
           <span class="cn tl"></span><span class="cn tr"></span><span class="cn bl"></span><span class="cn br"></span>
+          <svg class="ic env-goat"><use href="#ic-goat"/></svg>
           <div class="t" id="modalTitle">Chúc mừng bạn nhận được</div>
           <span class="amount" id="modalAmount"></span>
           <div class="rule"><i></i><b>✦</b><i></i></div>
-          <div class="sub">Lộc xuân Đinh Mùi 2027</div>
+          <div class="sub">Dê vàng dâng lộc · Xuân Đinh Mùi 2027</div>
         </div>
         <div class="env-front"></div>
+        <div class="env-emblem"><em>✦ XUÂN ĐINH MÙI 2027 ✦</em></div>
         <svg class="env-trim" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
           <defs><linearGradient id="trimG" x1="0" x2="1"><stop offset="0" stop-color="#b8801a"/><stop offset=".3" stop-color="#fff3b0"/><stop offset=".5" stop-color="#f5b83d"/><stop offset=".7" stop-color="#fff3b0"/><stop offset="1" stop-color="#b8801a"/></linearGradient></defs>
           <path d="M0 34 L50 66 L100 34" fill="none" stroke="url(#trimG)" stroke-width="2.4" vector-effect="non-scaling-stroke" stroke-linejoin="round"/>
         </svg>
         <div class="env-flap"></div>
-        <div class="env-seal"><span>福</span></div>
+        <div class="env-seal"><svg class="ic"><use href="#ic-goat"/></svg></div>
       </div>
       <p class="wish" id="modalWish"></p>
       <div class="actions"><button class="btn" id="modalClose">Nhận lộc 🎉</button><button class="btn share" id="shareBtn">📤 Khoe lì xì</button></div>
