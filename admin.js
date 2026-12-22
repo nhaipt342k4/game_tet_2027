@@ -207,7 +207,7 @@ function renderRows() {
     const { v } = it;
     const status = it.pending ? ["pending", "Đang xử lý"] : it.done ? ["used", "Đã quay xong"] : it.expired ? ["pending", "Hết hạn"] : it.results.length ? ["used", "Đang quay"] : ["new", "Chưa quay"];
     const res = it.results.length
-      ? it.results.map((r) => `<div>${r.who && it.total > 1 ? `<span class="hint">${esc(r.who)}:</span> ` : ""}${esc(r.label)}${r.fortune || r.luck ? ` <span title="Quẻ ${esc(r.fortune || "–")} · may mắn ${Number(r.luck) || 0}">🎋</span>` : ""}</div>`).join("")
+      ? it.results.map((r) => `<div>${r.who && it.total > 1 ? `<span class="hint">${esc(r.who)}:</span> ` : ""}${esc(r.label)}${r.fortune || r.luck || r.games ? ` <span title="Quẻ ${esc(r.fortune || "–")} · may mắn ${Number(r.luck) || 0} · trò: ${esc(toArr(r.games).join(", ") || "–")}">🎋</span>` : ""}</div>`).join("")
       : "–";
     const tr = document.createElement("tr");
     tr.innerHTML = `<td>${esc(v.name)}${v.wish ? ` <span title="${esc(v.wish)}">💌</span>` : ""}</td>

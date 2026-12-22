@@ -454,3 +454,57 @@ body { font-weight: 500; }
 
 /* thuộc tính hidden luôn thắng các display khác */
 [hidden] { display: none !important; }
+
+/* =====================================================================
+   CÁC TRÒ MỞ MÀN MỚI
+   ===================================================================== */
+.mg-luck { margin-top: 6px; font-size: 0.82rem; color: #ffe9b0; }
+.mg-luck b { color: var(--gold-300); letter-spacing: 0.1em; }
+.mg-kicker { font-size: 0.7rem; }
+
+/* chọn phong bao */
+.env3 { display: flex; gap: 10px; justify-content: center; margin: 14px 0 4px; }
+.pe { position: relative; width: 92px; height: 128px; border: 2px solid #f5b83d; border-radius: 12px; cursor: pointer; color: #fff; overflow: hidden;
+  background: linear-gradient(165deg, #d4202a, #8c0a12); box-shadow: 0 8px 18px rgba(0, 0, 0, 0.45); animation: peIn 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) both; animation-delay: var(--d, 0s); transition: transform 0.25s, filter 0.3s; }
+.pe:hover:not(.opened) { transform: translateY(-6px) rotate(-2deg); }
+.pe-face { position: absolute; inset: 0; display: grid; place-items: center; font-size: 2.6rem; transition: opacity 0.25s, transform 0.4s; }
+.pe-res { position: absolute; inset: 0; display: grid; place-content: center; gap: 4px; padding: 6px; text-align: center; opacity: 0; transform: scale(0.6) rotateY(90deg); transition: opacity 0.35s 0.15s, transform 0.5s 0.1s cubic-bezier(0.34, 1.56, 0.64, 1);
+  background: linear-gradient(160deg, #fff6d0, #ffe08a 60%, #f5b83d); color: #6b0a12; }
+.pe-res i { font-style: normal; font-size: 1.8rem; } .pe-res em { font-style: normal; font-size: 0.72rem; font-weight: 700; line-height: 1.25; }
+.pe.opened .pe-face { opacity: 0; transform: scale(1.4); } .pe.opened .pe-res { opacity: 1; transform: none; }
+.pe.chosen { box-shadow: 0 0 0 3px #fff3b0, 0 0 26px rgba(255, 210, 90, 0.9); transform: translateY(-8px) scale(1.06); }
+.pe.dim { filter: brightness(0.6) saturate(0.7); }
+@keyframes peIn { from { opacity: 0; transform: translateY(30px) scale(0.6); } to { opacity: 1; transform: none; } }
+
+/* đố vui */
+.qz { margin-top: 12px; text-align: left; }
+.qz-top { display: flex; justify-content: space-between; font-size: 0.85rem; color: var(--gold-300); font-weight: 700; }
+.qz-bar { height: 8px; margin: 6px 0 12px; border-radius: 999px; background: rgba(0, 0, 0, 0.35); overflow: hidden; }
+.qz-bar i { display: block; height: 100%; width: 100%; background: linear-gradient(90deg, #f5b83d, #fff3b0); }
+.qz-q { min-height: 3.2em; font-weight: 700; font-size: 1.02rem; line-height: 1.45; text-align: center; margin-bottom: 10px; }
+.qz-opts { display: grid; gap: 8px; }
+.qo { padding: 11px 14px; border-radius: 12px; border: 1px solid var(--glass-border); background: rgba(255, 255, 255, 0.08); color: #fff4d6; font: 600 0.95rem Lora, serif; cursor: pointer; text-align: left; transition: background 0.2s, transform 0.15s, border-color 0.2s; }
+.qo:hover:not(:disabled) { background: rgba(255, 224, 138, 0.18); transform: translateX(4px); }
+.qo.ok { background: rgba(60, 200, 120, 0.35); border-color: #7dffb0; } .qo.bad { background: rgba(255, 70, 70, 0.35); border-color: #ff9b9b; }
+.qo:disabled { cursor: default; }
+
+/* bầu cua */
+.bc-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 12px 0 10px; }
+.bc { display: grid; place-items: center; gap: 2px; padding: 8px 0; border-radius: 14px; border: 1px solid var(--glass-border); background: rgba(255, 255, 255, 0.08); color: #fff4d6; cursor: pointer; transition: transform 0.15s, background 0.2s, box-shadow 0.2s; }
+.bc b { font-size: 2rem; line-height: 1.1; } .bc span { font-size: 0.78rem; font-weight: 700; }
+.bc:hover { transform: translateY(-3px); } .bc.sel { background: rgba(255, 214, 110, 0.3); border-color: var(--gold-300); box-shadow: 0 0 18px rgba(255, 210, 90, 0.7); transform: scale(1.05); }
+.dice { display: flex; gap: 10px; justify-content: center; margin: 6px 0 2px; }
+.die { width: 66px; height: 66px; display: grid; place-items: center; font-size: 2.2rem; border-radius: 14px; color: #6b0a12; font-weight: 800;
+  background: linear-gradient(150deg, #fffbe6, #ffe08a); border: 2px solid #fff3b0; box-shadow: 0 6px 14px rgba(0, 0, 0, 0.45); transition: transform 0.3s, box-shadow 0.3s; }
+.die.rolling { animation: dieRoll 0.35s linear infinite; }
+.die.hit { box-shadow: 0 0 0 3px #7dffb0, 0 0 22px rgba(125, 255, 176, 0.8); transform: translateY(-4px) scale(1.08); }
+@keyframes dieRoll { 0% { transform: rotate(0) translateY(0); } 25% { transform: rotate(90deg) translateY(-8px); } 50% { transform: rotate(180deg) translateY(0); } 75% { transform: rotate(270deg) translateY(-8px); } 100% { transform: rotate(360deg) translateY(0); } }
+
+/* đập heo */
+.pig-wrap { position: relative; width: min(60vw, 220px); height: 190px; margin: 8px auto 0; display: grid; place-items: center; cursor: pointer; user-select: none; -webkit-user-select: none; touch-action: manipulation; }
+.pig { position: relative; font-size: 8.5rem; line-height: 1; filter: drop-shadow(0 12px 16px rgba(0, 0, 0, 0.5)); pointer-events: none; transition: filter 0.3s; }
+.pig .cracks { position: absolute; inset: 14% 8% 10% 8%; width: 84%; height: 76%; }
+.pig .ck { fill: none; stroke: #3a0f05; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; opacity: 0; transition: opacity 0.2s; }
+.pig.c1 .ck1, .pig.c2 .ck2, .pig.c3 .ck3 { opacity: 1; }
+.pig.c3 { filter: drop-shadow(0 0 18px rgba(255, 200, 70, 0.95)) saturate(1.3); }
+.pig-wrap .drop { font-size: 1.5rem; top: 40%; }

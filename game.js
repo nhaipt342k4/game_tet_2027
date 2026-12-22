@@ -571,7 +571,7 @@ async function spin() {
 
     // 3) Ghi kết quả (và cộng lượt nếu trúng "Quay thêm"), rồi quay đến đúng ô
     prizes = prize.list; lastIdx = indexUnderPointer();
-    const res = { who, type: prize.type, prize: prize.type === "money" ? prize.value : 0, label: prizeText(prize), luck, ...(mg.title ? { fortune: mg.title } : {}), at: Date.now() };
+    const res = { who, type: prize.type, prize: prize.type === "money" ? prize.value : 0, label: prizeText(prize), luck, ...(mg.title ? { fortune: mg.title } : {}), ...(mg.parts && mg.parts.length ? { games: mg.parts.map((p) => p.id) } : {}), at: Date.now() };
     const done = await runTransaction(playRef, (cur) => {
       if (!cur || cur.pending !== claimId) return;
       return { ...cur, results: [...toArr(cur.results), res], pending: null, spinsLeft: (Number(cur.spinsLeft) || 0) + (res.type === "extra" ? 1 : 0) };
@@ -742,7 +742,7 @@ async function shareResult() {
   } catch (e) { console.error(e); toast("Không tạo được ảnh, thử lại nhé"); }
 }
 
-/* ====================== Trò chơi mở màn: lắc cây mai → xin xăm ====================== */
+/* ====================== Trò chơi mở màn: mỗi lượt chơi 2–3 trò ngẫu nhiên ====================== */
 const FORTUNES = [
   { tier: "Đại cát", luck: 1, text: "Xuân sang gặp quý nhân, tiền vào như nước, việc gì cũng thuận!" },
   { tier: "Đại cát", luck: 1, text: "Hoa mai nở rộ đúng giờ Tý, năm nay phát tài phát lộc!" },
@@ -764,9 +764,30 @@ function drawFortune() {
   const pool = FORTUNES.filter((f) => f.tier === tier);
   return { ...pool[(Math.random() * pool.length) | 0], no: 1 + ((Math.random() * 60) | 0) };
 }
+const QUIZ = [
+  { q: "Bánh chưng truyền thống được gói bằng loại lá nào?", a: "Lá dong", w: ["Lá chuối", "Lá sen", "Lá tre"] },
+  { q: "Hoa nào là biểu tượng của Tết ở miền Nam?", a: "Hoa mai", w: ["Hoa đào", "Hoa cúc", "Hoa sen"] },
+  { q: "Hoa nào là biểu tượng của Tết ở miền Bắc?", a: "Hoa đào", w: ["Hoa mai", "Hoa hồng", "Hoa lan"] },
+  { q: "Năm 2027 là năm con gì theo âm lịch?", a: "Con Dê (Mùi)", w: ["Con Ngựa (Ngọ)", "Con Khỉ (Thân)", "Con Rắn (Tỵ)"] },
+  { q: "Ông Công, Ông Táo về trời vào ngày nào?", a: "23 tháng Chạp", w: ["30 tháng Chạp", "Mùng 1 Tết", "15 tháng Giêng"] },
+  { q: "Theo tích Ông Táo, con vật nào chở Ông Táo lên trời?", a: "Cá chép", w: ["Con hạc", "Con ngựa", "Con rồng"] },
+  { q: "Tục \"xông đất\" đầu năm nhằm mục đích gì?", a: "Cầu may mắn cả năm", w: ["Quét dọn nhà cửa", "Đuổi ma quỷ", "Cúng tổ tiên"] },
+  { q: "Bao lì xì ngày Tết thường có màu gì?", a: "Màu đỏ", w: ["Màu xanh", "Màu trắng", "Màu đen"] },
+  { q: "Khoảnh khắc chuyển giao giữa năm cũ và năm mới gọi là gì?", a: "Giao thừa", w: ["Tất niên", "Khai xuân", "Rằm"] },
+  { q: "Quả nào thường có trong mâm ngũ quả miền Bắc?", a: "Bưởi", w: ["Mãng cầu", "Dừa", "Đu đủ"] },
+  { q: "\"Cầu – Dừa – Đủ – Xài\" là cách chơi chữ của mâm ngũ quả miền nào?", a: "Miền Nam", w: ["Miền Bắc", "Miền Trung", "Tây Bắc"] },
+  { q: "Một năm âm lịch có bao nhiêu con giáp?", a: "12", w: ["10", "8", "14"] },
+  { q: "Món dưa nào hay ăn kèm bánh chưng, thịt đông ngày Tết?", a: "Dưa hành", w: ["Dưa hấu", "Dưa leo", "Dưa lưới"] },
+  { q: "Câu chúc \"An khang thịnh vượng\" có nghĩa là gì?", a: "Bình an và giàu có", w: ["Học giỏi chăm ngoan", "Đi xa an toàn", "Ăn ngon ngủ kỹ"] },
+  { q: "Theo truyền thống, cây nêu ngày Tết dùng để làm gì?", a: "Xua đuổi ma quỷ", w: ["Treo đèn trang trí", "Phơi bánh chưng", "Đánh dấu ranh giới nhà"] },
+  { q: "Tết Nguyên Đán là Tết vào dịp nào?", a: "Đầu năm âm lịch", w: ["Giữa năm dương lịch", "Cuối năm dương lịch", "Mùa gặt lúa"] },
+];
+const BAU = [["Bầu", "🎃"], ["Cua", "🦀"], ["Tôm", "🦐"], ["Cá", "🐟"], ["Gà", "🐓"], ["Nai", "🦌"]];
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const starStr = (n, max) => "★".repeat(n) + "☆".repeat(max - n);
+const shuffle = (a) => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = (Math.random() * (i + 1)) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; };
 
+const MG_CAP = 4; // tổng may mắn tối đa
 let mg = { done: false, luck: 0 }, mgFor = null;
 const mgKey = () => "tetMg:" + token + ":" + (invite ? invite.results.length : 0);
 const needMg = () => {
@@ -776,6 +797,14 @@ const needMg = () => {
 function loadMg() {
   const k = mgKey(); if (mgFor === k) return; mgFor = k;
   try { mg = JSON.parse(localStorage.getItem(mgKey())) || { done: false, luck: 0 }; } catch (_) { mg = { done: false, luck: 0 }; }
+}
+const saveMg = () => localStorage.setItem(mgKey(), JSON.stringify(mg));
+const luckSoFar = () => (mg.parts || []).reduce((a, p) => a + (p.luck || 0), 0);
+function calcLuck(parts) {
+  let add = parts.reduce((a, p) => a + (p.luck || 0), 0);
+  const mult = parts.reduce((m, p) => Math.max(m, p.mult || 1), 1);
+  if (mult > 1) add = Math.max(add * mult, add + 1);
+  return Math.min(MG_CAP, add);
 }
 const mgBg = $("#mgBg"), mgBox = $("#mgBox");
 
@@ -828,60 +857,77 @@ async function mgSwap(html) {
   mgBox.innerHTML = html; mgBox.classList.remove("swap-out"); mgBox.classList.add("swap-in");
   setTimeout(() => mgBox.classList.remove("swap-in"), 700);
 }
-function openMg() { Sound.start(); mgBox.innerHTML = ""; mgBg.classList.add("open"); mgStep1(); }
 function closeMg() { disableMotion(); mgBg.classList.remove("open"); }
-function skipMg() { finishMg(0, null); }
 
-async function mgStep1() {
-  await mgSwap(`
-    <div class="mg-kicker">Bước 1 / 2</div>
-    <h2 class="gold-text mg-title">Lắc cây mai 🌸</h2>
-    <p class="mg-desc" id="mgDesc">Bấm <b>Bắt đầu</b>, rồi chạm thật nhanh vào cây (hoặc lắc điện thoại) để rụng thật nhiều lộc!</p>
+/* --- khung chung của các trò --- */
+const mgHead = (info, title, desc) => `<div class="mg-kicker">Trò ${info.i + 1} / ${info.n} · chơi càng giỏi càng may mắn</div>
+  <div class="mg-luck">May mắn: <b>${"✨".repeat(Math.min(MG_CAP, luckSoFar())) || "–"}</b></div>
+  <h2 class="gold-text mg-title">${title}</h2><p class="mg-desc" id="mgDesc">${desc}</p>`;
+const MG_SKIP = `<button class="btn-ghost mg-skip" id="mgSkip">Bỏ qua các trò còn lại</button>`;
+function mgCtl() {
+  const S = { aborted: false }; S.done = new Promise((r) => (S.resolve = r));
+  S.bindSkip = () => { $("#mgSkip").onclick = () => { S.aborted = true; disableMotion(); S.resolve({ abort: true }); }; };
+  return S;
+}
+function mgNext(S, info, btn, result) {
+  btn.disabled = false; btn.textContent = info.i === info.n - 1 ? "🧧 Đi quay thôi!" : "Tiếp tục ➜";
+  btn.onclick = () => S.resolve(result);
+}
+function spawnDrops(host, icons, n = 2, max = 60) {
+  if (host.querySelectorAll(".drop").length >= max) return;
+  for (let i = 0; i < n; i++) {
+    const d = document.createElement("span"); d.className = "drop"; d.textContent = icons[(Math.random() * icons.length) | 0];
+    d.style.cssText = `left:${rand(15, 85)}%;--dx:${rand(-50, 50)}px;--dy:${rand(180, 260)}px`;
+    d.addEventListener("animationend", () => d.remove()); host.appendChild(d);
+  }
+}
+function countdownLoop(S, ms, onTick) { // trả về hàm dừng
+  const t0 = performance.now(); let stop = false;
+  (function tick(now) {
+    if (stop || S.aborted) return;
+    const left = Math.max(0, ms - (now - t0)); onTick(left);
+    if (left > 0) requestAnimationFrame(tick);
+  })(t0);
+  return () => { stop = true; };
+}
+
+/* ===== Trò: Lắc cây mai ===== */
+async function gameTree(info) {
+  const S = mgCtl();
+  await mgSwap(`${mgHead(info, "Lắc cây mai 🌸", "Bấm <b>Bắt đầu</b>, rồi chạm thật nhanh vào cây (hoặc lắc điện thoại) để rụng thật nhiều lộc!")}
     <div class="mg-tree" id="mgTree">${TREE_SVG}</div>
     <div class="mg-meter"><i id="mgFill"></i><span id="mgCount">0</span></div>
     <div class="mg-time" id="mgTime">6.0s</div>
-    <button class="btn mg-btn" id="mgStart">🌸 Bắt đầu</button>
-    <button class="btn-ghost mg-skip" id="mgSkip">Bỏ qua</button>`);
-  const tree = $("#mgTree"), svg = tree.querySelector("svg"), fill = $("#mgFill"), cnt = $("#mgCount"), time = $("#mgTime"), btn = $("#mgStart");
-  const DUR = 6000, ICONS = ["🌸", "🌼", "🪙", "🧧", "🌸"];
-  let count = 0, running = false;
-  $("#mgSkip").onclick = skipMg;
-
+    <button class="btn mg-btn" id="mgNext">🌸 Bắt đầu</button>${MG_SKIP}`);
+  S.bindSkip();
+  const tree = $("#mgTree"), svg = tree.querySelector("svg"), fill = $("#mgFill"), cnt = $("#mgCount"), time = $("#mgTime"), btn = $("#mgNext");
+  const DUR = 6000; let count = 0, running = false;
   function hit() {
     if (!running) return;
     count++; cnt.textContent = count; fill.style.width = Math.min(100, (count / 28) * 100) + "%";
     svg.animate([{ transform: "rotate(0)" }, { transform: `rotate(${count % 2 ? -3.5 : 3.5}deg)` }, { transform: "rotate(0)" }], { duration: 130 });
-    Sound.coin(); buzz(10);
-    if (tree.querySelectorAll(".drop").length < 60) for (let i = 0; i < 2; i++) {
-      const d = document.createElement("span"); d.className = "drop"; d.textContent = ICONS[(Math.random() * ICONS.length) | 0];
-      d.style.cssText = `left:${rand(15, 85)}%;--dx:${rand(-50, 50)}px;--dy:${rand(180, 260)}px`;
-      d.addEventListener("animationend", () => d.remove()); tree.appendChild(d);
-    }
+    Sound.coin(); buzz(10); spawnDrops(tree, ["🌸", "🌼", "🪙", "🧧", "🌸"]);
   }
   tree.addEventListener("pointerdown", (e) => { e.preventDefault(); hit(); });
-
   btn.onclick = async () => {
     btn.disabled = true; await enableMotion(hit);
     $("#mgDesc").textContent = "Nhanh tay lên! Chạm liên tục vào cây mai!";
     running = true; btn.textContent = "Chạm chạm chạm!";
-    const t0 = performance.now();
-    (function tick(now) {
-      const left = Math.max(0, DUR - (now - t0)); time.textContent = (left / 1000).toFixed(1) + "s";
-      if (running && left > 0) requestAnimationFrame(tick);
-    })(t0);
-    await sleep(DUR); running = false; disableMotion(); time.textContent = "Hết giờ!";
+    countdownLoop(S, DUR, (left) => (time.textContent = (left / 1000).toFixed(1) + "s"));
+    await sleep(DUR); running = false; disableMotion(); if (S.aborted) return;
+    time.textContent = "Hết giờ!";
     const st = count >= 24 ? 2 : count >= 12 ? 1 : 0;
-    $("#mgDesc").innerHTML = `<b class="mg-stars">${starStr(st, 2)}</b><br />` + ["Hơi ít lộc, nhưng còn xăm may mắn nữa!", "Lộc rơi khá nhiều! Cộng 1 ✨ may mắn", "Mai nở rộ cả cây! Cộng 2 ✨ may mắn"][st];
+    $("#mgDesc").innerHTML = `<b class="mg-stars">${starStr(st, 2)}</b><br />` + ["Hơi ít lộc, còn các trò khác nữa!", "Lộc rơi khá nhiều! Cộng 1 ✨", "Mai nở rộ cả cây! Cộng 2 ✨"][st];
     if (st) { fxOn && fxFW.launch(rand(W * 0.2, W * 0.8), rand(H * 0.15, H * 0.4), "#ffd75e"); Sound.win(); }
-    btn.disabled = false; btn.textContent = "Tiếp tục: Xin xăm 🎋"; btn.onclick = () => mgStep2(st);
+    mgNext(S, info, btn, { luck: st });
   };
+  return S.done;
 }
 
-async function mgStep2(shakeStars) {
-  await mgSwap(`
-    <div class="mg-kicker">Bước 2 / 2</div>
-    <h2 class="gold-text mg-title">Xin xăm đầu năm 🎋</h2>
-    <p class="mg-desc" id="mgDesc">Lắc ống xăm 3 lần (chạm nút hoặc lắc điện thoại) để xin một quẻ may mắn.</p>
+/* ===== Trò: Xin xăm ===== */
+async function gameFortune(info) {
+  const S = mgCtl();
+  await mgSwap(`${mgHead(info, "Xin xăm đầu năm 🎋", "Lắc ống xăm 3 lần (chạm nút hoặc lắc điện thoại) để xin một quẻ may mắn.")}
     <div class="tube-wrap" id="tubeWrap">
       <div class="tube" id="tube">
         <i class="stk s1"></i><i class="stk s2"></i><i class="stk s3 pick"></i><i class="stk s4"></i><i class="stk s5"></i>
@@ -890,38 +936,179 @@ async function mgStep2(shakeStars) {
     </div>
     <div class="dots" id="dots"><i></i><i></i><i></i></div>
     <div id="fortuneBox"></div>
-    <button class="btn mg-btn" id="mgShake">🎋 Lắc ống xăm</button>
-    <button class="btn-ghost mg-skip" id="mgSkip">Bỏ qua</button>`);
-  const tube = $("#tube"), dots = [...$("#dots").children], btn = $("#mgShake");
-  $("#mgSkip").onclick = () => finishMg(shakeStars, null);
+    <button class="btn mg-btn" id="mgNext">🎋 Lắc ống xăm</button>${MG_SKIP}`);
+  S.bindSkip();
+  const tube = $("#tube"), dots = [...$("#dots").children], btn = $("#mgNext");
   let n = 0, busy = false;
-
   async function shake() {
-    if (busy || n >= 3) return;
+    if (busy || n >= 3 || S.aborted) return;
     n++; dots[n - 1].classList.add("on"); buzz(25);
     tube.animate([{ transform: "rotate(0)" }, { transform: "rotate(-16deg)" }, { transform: "rotate(14deg)" }, { transform: "rotate(-10deg)" }, { transform: "rotate(0)" }], { duration: 480 });
     for (let i = 0; i < 4; i++) setTimeout(Sound.tick, i * 90);
     if (n < 3) return;
     busy = true; disableMotion(); btn.disabled = true;
     await sleep(600); tube.classList.add("out"); Sound.coin(); await sleep(1000);
-    const f = drawFortune(), luck = Math.min(3, shakeStars + f.luck);
+    if (S.aborted) return;
+    const f = drawFortune();
     $("#tubeWrap").style.display = "none"; $("#dots").style.display = "none";
-    $("#mgDesc").textContent = "Quẻ của bạn đây!";
+    $("#mgDesc").textContent = f.luck ? "Quẻ Đại cát! Cộng 1 ✨ may mắn" : "Quẻ của bạn đây!";
     $("#fortuneBox").innerHTML = `<div class="fortune tier-${f.luck ? "top" : "norm"}">
-      <div class="f-no">Quẻ số ${f.no}</div><div class="f-tier gold-text">${f.tier}</div><p>${f.text}</p></div>
-      <div class="f-luck">Tổng may mắn: <b>${"✨".repeat(luck) || "–"}</b></div>`;
+      <div class="f-no">Quẻ số ${f.no}</div><div class="f-tier gold-text">${f.tier}</div><p>${f.text}</p></div>`;
     Sound.win(); buzz([40, 30, 40]);
     if (fxOn) fxFW.launch(rand(W * 0.2, W * 0.8), rand(H * 0.15, H * 0.4), "#ff9ec0");
-    btn.disabled = false; btn.textContent = "🧧 Đi quay thôi!"; btn.onclick = () => finishMg(shakeStars, f);
+    mgNext(S, info, btn, { luck: f.luck, title: f.tier });
   }
-  btn.onclick = shake; tube.onclick = shake;
-  enableMotion(shake);
+  btn.onclick = shake; tube.onclick = shake; enableMotion(shake);
+  return S.done;
 }
 
-function finishMg(shakeStars, f) {
-  mg = { done: true, shake: shakeStars, luck: Math.min(3, shakeStars + (f ? f.luck : 0)), title: f ? f.tier : null };
-  localStorage.setItem(mgKey(), JSON.stringify(mg));
-  closeMg(); render();
+/* ===== Trò: Chọn 1 trong 3 phong bao ===== */
+async function gameEnvelopes(info) {
+  const S = mgCtl();
+  await mgSwap(`${mgHead(info, "Chọn một phong bao 🧧", "Ba phong bao, mỗi cái ẩn một điều bất ngờ. Chọn thật chuẩn nhé!")}
+    <div class="env3">${[0, 1, 2].map((i) => `<button class="pe" data-i="${i}" style="--d:${i * 0.12}s"><span class="pe-face">🧧</span><span class="pe-res"></span></button>`).join("")}</div>
+    <button class="btn mg-btn" id="mgNext" disabled>Hãy chọn một phong bao</button>${MG_SKIP}`);
+  S.bindSkip();
+  const outs = shuffle([
+    { icon: "✨", text: "Nhân đôi may mắn ×2", luck: 0, mult: 2, say: "Nhân đôi toàn bộ may mắn của bạn! ✨✨" },
+    { icon: "🌸", text: "Bội thu +2 ✨", luck: 2, say: "Bội thu! Cộng 2 ✨ may mắn" },
+    { icon: "🍀", text: "Chúc may mắn", luck: 0, say: "Chúc may mắn, hẹn trò sau nhé!" },
+  ]);
+  const btns = [...mgBox.querySelectorAll(".pe")]; let picked = false;
+  const show = (b, o, extra = "") => { b.classList.add("opened"); if (extra) b.classList.add(extra); b.querySelector(".pe-res").innerHTML = `<i>${o.icon}</i><em>${o.text}</em>`; };
+  btns.forEach((b, i) => (b.onclick = async () => {
+    if (picked || S.aborted) return; picked = true;
+    show(b, outs[i], "chosen"); Sound.coin(); buzz(30);
+    $("#mgDesc").textContent = outs[i].say;
+    if (outs[i].luck || outs[i].mult) { Sound.win(); fxOn && fxFW.launch(rand(W * 0.2, W * 0.8), rand(H * 0.15, H * 0.4), "#ffd75e"); }
+    await sleep(700); btns.forEach((o, j) => { if (j !== i) show(o, outs[j], "dim"); });
+    mgNext(S, info, $("#mgNext"), { luck: outs[i].luck, mult: outs[i].mult });
+  }));
+  return S.done;
+}
+
+/* ===== Trò: Đố vui Tết ===== */
+async function gameQuiz(info) {
+  const S = mgCtl();
+  await mgSwap(`${mgHead(info, "Đố vui ngày Tết ❓", "3 câu hỏi về Tết, mỗi câu có 12 giây. Đúng nhiều thì may mắn nhiều!")}
+    <div class="qz"><div class="qz-top"><span id="qzNo">Câu 1/3</span><span id="qzT">12</span></div>
+      <div class="qz-bar"><i id="qzBar"></i></div><div class="qz-q" id="qzQ"></div><div class="qz-opts" id="qzOpts"></div></div>
+    <button class="btn mg-btn" id="mgNext" hidden></button>${MG_SKIP}`);
+  S.bindSkip();
+  const qs = shuffle(QUIZ).slice(0, 3), DUR = 12000; let right = 0;
+  for (let k = 0; k < 3 && !S.aborted; k++) {
+    const q = qs[k], opts = shuffle([q.a, ...q.w]), ai = opts.indexOf(q.a);
+    $("#qzNo").textContent = `Câu ${k + 1}/3`; $("#qzQ").textContent = q.q;
+    const box = $("#qzOpts"); box.innerHTML = opts.map((o, i) => `<button class="qo" data-i="${i}">${o}</button>`).join("");
+    const bar = $("#qzBar"), tm = $("#qzT");
+    const chosen = await new Promise((res) => {
+      let settled = false;
+      const stop = countdownLoop(S, DUR, (left) => { bar.style.width = (left / DUR) * 100 + "%"; tm.textContent = Math.ceil(left / 1000); if (left <= 0 && !settled) { settled = true; res(-1); } });
+      box.querySelectorAll(".qo").forEach((b) => (b.onclick = () => { if (settled) return; settled = true; stop(); res(Number(b.dataset.i)); }));
+    });
+    if (S.aborted) return S.done;
+    const bs = [...box.querySelectorAll(".qo")]; bs.forEach((b) => (b.disabled = true));
+    bs[ai].classList.add("ok");
+    if (chosen === ai) { right++; Sound.win(); buzz(30); } else { if (chosen >= 0) bs[chosen].classList.add("bad"); buzz([60, 40, 60]); }
+    await sleep(1300);
+  }
+  if (S.aborted) return S.done;
+  const luck = right >= 3 ? 2 : right >= 2 ? 1 : 0, btn = $("#mgNext"); btn.hidden = false;
+  $("#qzOpts").innerHTML = ""; $("#qzQ").innerHTML = `Bạn trả lời đúng <b class="mg-stars">${right}/3</b> câu`;
+  $("#mgDesc").textContent = luck === 2 ? "Siêu đỉnh! Cộng 2 ✨ may mắn" : luck === 1 ? "Giỏi lắm! Cộng 1 ✨ may mắn" : "Tiếc quá, lần sau sẽ tốt hơn!";
+  if (luck) { Sound.win(); fxOn && fxFW.launch(rand(W * 0.2, W * 0.8), rand(H * 0.15, H * 0.4), "#8fe9ff"); }
+  mgNext(S, info, btn, { luck });
+  return S.done;
+}
+
+/* ===== Trò: Bầu cua tôm cá ===== */
+async function gameBau(info) {
+  const S = mgCtl();
+  await mgSwap(`${mgHead(info, "Bầu cua tôm cá 🎲", "Chọn một linh vật, rồi lắc 3 xúc xắc. Càng nhiều con trùng, càng may mắn! (Không cược tiền)")}
+    <div class="bc-grid">${BAU.map(([n, e], i) => `<button class="bc" data-i="${i}"><b>${e}</b><span>${n}</span></button>`).join("")}</div>
+    <div class="dice"><div class="die">?</div><div class="die">?</div><div class="die">?</div></div>
+    <button class="btn mg-btn" id="mgNext" disabled>Hãy chọn một linh vật</button>${MG_SKIP}`);
+  S.bindSkip();
+  const cells = [...mgBox.querySelectorAll(".bc")], dice = [...mgBox.querySelectorAll(".die")], btn = $("#mgNext");
+  let pick = -1, rolled = false, rolling = false;
+  cells.forEach((c, i) => (c.onclick = () => {
+    if (rolled || rolling) return; pick = i; Sound.tick();
+    cells.forEach((x) => x.classList.toggle("sel", x === c)); btn.disabled = false; btn.textContent = "🎲 Lắc xúc xắc";
+  }));
+  async function roll() {
+    if (pick < 0 || rolled || rolling || S.aborted) return;
+    rolling = true; disableMotion(); btn.disabled = true; $("#mgDesc").textContent = "Xúc xắc đang lăn...";
+    dice.forEach((d) => d.classList.add("rolling"));
+    const iv = setInterval(() => { dice.forEach((d) => (d.textContent = BAU[(Math.random() * 6) | 0][1])); Sound.tick(); buzz(8); }, 95);
+    await sleep(1500); clearInterval(iv); if (S.aborted) return;
+    const res = dice.map(() => (Math.random() * 6) | 0);
+    dice.forEach((d, i) => { d.classList.remove("rolling"); d.textContent = BAU[res[i]][1]; d.classList.toggle("hit", res[i] === pick); });
+    const m = res.filter((r) => r === pick).length, luck = m >= 2 ? 2 : m;
+    rolled = true; rolling = false;
+    $("#mgDesc").textContent = m ? `Trùng ${m}/3 con ${BAU[pick][0]}! Cộng ${luck} ✨ may mắn` : `Không trùng con nào, tiếc quá!`;
+    if (m) { Sound.win(); buzz([40, 30, 40]); fxOn && fxFW.launch(rand(W * 0.2, W * 0.8), rand(H * 0.15, H * 0.4), "#ffd75e"); }
+    mgNext(S, info, btn, { luck });
+  }
+  btn.onclick = roll; enableMotion(() => roll());
+  return S.done;
+}
+
+/* ===== Trò: Đập heo đất ===== */
+async function gamePig(info) {
+  const S = mgCtl();
+  await mgSwap(`${mgHead(info, "Đập heo đất 🐷", "Bấm <b>Bắt đầu</b>, rồi gõ thật nhanh vào chú heo để làm nứt và đập vỡ nó!")}
+    <div class="pig-wrap" id="pigWrap"><div class="pig" id="pig">🐷
+      <svg class="cracks" viewBox="0 0 100 100" aria-hidden="true">
+        <path class="ck ck1" d="M52 20 L46 36 L56 46 L48 60" /><path class="ck ck2" d="M26 50 L40 54 L34 68 L48 72" /><path class="ck ck3" d="M76 44 L64 56 L72 66 L58 78" />
+      </svg></div></div>
+    <div class="mg-meter"><i id="mgFill"></i><span id="mgCount">0</span></div>
+    <div class="mg-time" id="mgTime">6.0s</div>
+    <button class="btn mg-btn" id="mgNext">🪙 Bắt đầu</button>${MG_SKIP}`);
+  S.bindSkip();
+  const wrap = $("#pigWrap"), pig = $("#pig"), fill = $("#mgFill"), cnt = $("#mgCount"), time = $("#mgTime"), btn = $("#mgNext");
+  const DUR = 6000; let count = 0, running = false, broke = false;
+  function hit() {
+    if (!running) return;
+    count++; cnt.textContent = count; fill.style.width = Math.min(100, (count / 36) * 100) + "%";
+    pig.animate([{ transform: "scale(1)" }, { transform: `scale(1.12) rotate(${count % 2 ? -6 : 6}deg)` }, { transform: "scale(1)" }], { duration: 110 });
+    pig.classList.toggle("c1", count >= 12); pig.classList.toggle("c2", count >= 24); pig.classList.toggle("c3", count >= 36);
+    Sound.coin(); buzz(10); spawnDrops(wrap, ["🪙", "🪙", "💰"]);
+    if (count >= 36 && !broke) { broke = true; spawnDrops(wrap, ["🪙", "💰", "🪙", "✨"], 24, 90); Sound.win(); }
+  }
+  wrap.addEventListener("pointerdown", (e) => { e.preventDefault(); hit(); });
+  btn.onclick = async () => {
+    btn.disabled = true; await enableMotion(hit);
+    $("#mgDesc").textContent = "Gõ thật nhanh vào chú heo!";
+    running = true; btn.textContent = "Gõ gõ gõ!";
+    countdownLoop(S, DUR, (left) => (time.textContent = (left / 1000).toFixed(1) + "s"));
+    await sleep(DUR); running = false; disableMotion(); if (S.aborted) return;
+    time.textContent = "Hết giờ!";
+    const luck = count >= 36 ? 2 : count >= 18 ? 1 : 0;
+    $("#mgDesc").innerHTML = `<b class="mg-stars">${starStr(luck, 2)}</b><br />` + [`Heo mới nứt nhẹ thôi, ${count} cú gõ!`, "Heo nứt toác rồi! Cộng 1 ✨", "Heo vỡ tan, xu văng tung tóe! Cộng 2 ✨"][luck];
+    if (luck) { fxOn && fxFW.launch(rand(W * 0.2, W * 0.8), rand(H * 0.15, H * 0.4), "#ffb02e"); if (!broke) Sound.win(); }
+    mgNext(S, info, btn, { luck });
+  };
+  return S.done;
+}
+
+const GAMES = { tree: gameTree, fortune: gameFortune, envelopes: gameEnvelopes, quiz: gameQuiz, bau: gameBau, pig: gamePig };
+
+/* --- điều phối: mỗi lượt rút ngẫu nhiên 2–3 trò, nhớ tiến độ để F5 không chơi lại --- */
+async function runMg() {
+  Sound.start(); mgBox.innerHTML = ""; mgBg.classList.add("open");
+  if (!mg.plan) { mg.plan = shuffle(Object.keys(GAMES)).slice(0, Math.random() < 0.5 ? 2 : 3); mg.parts = []; saveMg(); }
+  mg.parts = mg.parts || [];
+  while (mg.parts.length < mg.plan.length) {
+    const i = mg.parts.length, r = await GAMES[mg.plan[i]]({ i, n: mg.plan.length });
+    if (r.abort) break;
+    mg.parts.push({ id: mg.plan[i], ...r }); saveMg();
+  }
+  finishMg();
+}
+function finishMg() {
+  const parts = mg.parts || [], f = parts.find((p) => p.title);
+  mg = { ...mg, done: true, parts, luck: calcLuck(parts), title: f ? f.title : null };
+  saveMg(); closeMg(); render();
   toast(mg.luck ? `Nhận ${"✨".repeat(mg.luck)} may mắn! Quay thôi 🧧` : "Quay thôi nào 🧧");
 }
 
@@ -931,7 +1118,7 @@ function applyFx() { document.body.classList.toggle("nofx", !fxOn); }
 function initUI() {
   $("#modalClose").onclick = () => els.modalBg.classList.remove("open");
   $("#reviewBtn").onclick = () => { Sound.start(); const r = invite?.results?.[invite.results.length - 1]; if (r) openReveal(r, false); };
-  els.spin.onclick = () => (needMg() ? openMg() : spin());
+  els.spin.onclick = () => (needMg() ? runMg() : spin());
   $("#shareBtn").onclick = shareResult; $("#shareBtn2").onclick = shareResult;
 
   const speed = $("#petalSpeed");
