@@ -470,16 +470,17 @@ const isExpired = () => !!invite && invite.expiresAt > 0 && Date.now() > invite.
 const canSpin = () => !!invite && !invite.legacy && invite.spinsLeft > 0 && !invite.pending && !isExpired();
 
 let shownN = 0;
-const RES_ICON = { money: "🧧", fun: "🎁", extra: "✨", none: "🍀" };
+const IC = (id) => `<svg class="ic"><use href="#ic-${id}"/></svg>`;
+const RES_ICON = { money: IC("env"), fun: IC("gift"), extra: IC("star"), none: IC("clover") };
 function renderResults(inv) {
   const rs = inv.results, total = rs.reduce((a, r) => a + (r.type === "money" ? Number(r.prize) || 0 : 0), 0), solo = rs.length === 1;
   const item = (r, i) => `<li class="rl${i >= shownN ? " fresh" : ""} t-${r.type || "money"}" style="--i:${i - shownN}">
-    <span class="rl-ic">${RES_ICON[r.type] || "🧧"}</span>
+    <span class="rl-ic">${RES_ICON[r.type] || RES_ICON.money}</span>
     <span class="rl-who"><b>${esc(r.who || "")}</b>${solo || /^Lượt\s/.test(r.who || "") ? "" : `<small>Lượt ${i + 1}</small>`}</span>
     <span class="rl-what">${esc(r.label)}</span></li>`;
   els.resultList.classList.toggle("solo", solo);
   els.resultList.innerHTML = rs.map(item).join("") +
-    (total > 0 && rs.length > 1 ? `<li class="rl-total${rs.length > shownN ? " fresh" : ""}" style="--i:${rs.length - shownN}"><span>Tổng lộc nhận được</span><b>${fmt(total)}</b></li>` : "");
+    (total > 0 && rs.length > 1 ? `<li class="rl-total${rs.length > shownN ? " fresh" : ""}" style="--i:${rs.length - shownN}"><span>${IC("coin")}Tổng lộc nhận được</span><b>${fmt(total)}</b></li>` : "");
   shownN = rs.length;
 }
 
@@ -521,10 +522,9 @@ function syncBoard() {
   });
 }
 function renderBoard(rows) {
-  const medal = ["🥇", "🥈", "🥉"];
   $("#boardList").innerHTML = rows.length
-    ? rows.map((r, i) => `<li style="--i:${i * 0.05}s"><span class="rk">${medal[i] || i + 1}</span><span class="nm">${esc(r.name)}</span><span class="am">${fmt(r.prize)}</span></li>`).join("")
-    : `<div class="board-empty">Chưa có ai trúng, hãy là người đầu tiên! 🎯</div>`;
+    ? rows.map((r, i) => `<li class="rk${i < 3 ? i + 1 : ""}" style="--i:${i * 0.05}s"><span class="rk">${i === 0 ? IC("crown").replace('class="ic"', 'class="ic crown"') : ""}<em>${i + 1}</em></span><span class="nm">${esc(r.name)}</span><span class="am">${fmt(r.prize)}</span></li>`).join("")
+    : `<div class="board-empty">Chưa có ai trúng, hãy là người đầu tiên!</div>`;
 }
 
 /* ====================== Chọn giải & giao dịch ====================== */

@@ -688,3 +688,67 @@ body { font-weight: 500; }
 .extra-row { display: flex; gap: 8px; animation: rise .35s cubic-bezier(.22, 1, .36, 1) both; }
 .extra-row input { flex: 1; min-width: 0; }
 .extra-row .x { flex: none; padding: 8px 12px; }
+
+/* =====================================================================
+   VIP — thẻ kết quả & bảng vàng (icon vẽ bằng SVG, viền vàng foil)
+   ===================================================================== */
+.ic { width: 1em; height: 1em; display: inline-block; flex: none; overflow: visible; filter: drop-shadow(0 2px 3px rgba(0,0,0,.45)); }
+.ic.ttl { width: 34px; height: 34px; filter: drop-shadow(0 0 10px rgba(255,200,80,.7)); animation: icFloat 3.2s ease-in-out infinite; }
+@keyframes icFloat { 0%,100% { transform: translateY(0) rotate(-3deg); } 50% { transform: translateY(-3px) rotate(3deg); } }
+
+.result-card { border: 1.5px solid transparent; background:
+  linear-gradient(165deg, rgba(128,12,24,.94), rgba(52,3,9,.96)) padding-box,
+  linear-gradient(135deg, #fff3b0, #d9971f 30%, #fff0a8 50%, #b8801a 75%, #ffe08a) border-box;
+  box-shadow: 0 0 40px rgba(255, 200, 80, .35), 0 14px 40px rgba(0,0,0,.5), inset 0 0 50px rgba(255, 214, 110, .07); backdrop-filter: none; }
+.result-card .rc-title { gap: 10px; }
+.result-card .rc-title span { background: linear-gradient(100deg, #ffcf5a, #fff7cf 45%, #ffcf5a); -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-fill-color: transparent; filter: drop-shadow(0 2px 6px rgba(60,0,0,.6)); }
+.result-card .rc-title i { flex: 1; height: 2px; background: linear-gradient(90deg, transparent, #ffe08a); position: relative; }
+.result-card .rc-title i::after { content: ""; position: absolute; right: -2px; top: -2px; width: 6px; height: 6px; background: #fff3b0; transform: rotate(45deg); box-shadow: 0 0 8px #ffd75e; }
+.result-card .rc-title i:last-child::after { right: auto; left: -2px; }
+
+.result-list .rl { border: 1.5px solid transparent; background:
+  linear-gradient(100deg, rgba(120,14,24,.96), rgba(60,4,10,.98)) padding-box,
+  linear-gradient(120deg, rgba(255,224,138,.9), rgba(184,128,26,.35) 40%, rgba(255,224,138,.8)) border-box;
+  box-shadow: 0 6px 16px rgba(0,0,0,.35); }
+.rl-ic { width: 52px; height: 52px; border-radius: 14px; border: 1.5px solid transparent; font-size: 2rem; background:
+  radial-gradient(circle at 30% 20%, rgba(255,255,255,.22), transparent 55%), linear-gradient(160deg, #6a0c16, #2c0308) padding-box,
+  linear-gradient(135deg, #fff3b0, #b8801a 60%, #ffe08a) border-box; box-shadow: 0 4px 12px rgba(0,0,0,.45), inset 0 0 14px rgba(255,200,80,.18); }
+.rl.t-none .rl-ic, .rl.t-fun .rl-ic, .rl.t-extra .rl-ic { background:
+  radial-gradient(circle at 30% 20%, rgba(255,255,255,.22), transparent 55%), linear-gradient(160deg, #6a0c16, #2c0308) padding-box,
+  linear-gradient(135deg, #fff3b0, #b8801a 60%, #ffe08a) border-box; }
+.rl-ic .ic { width: 34px; height: 34px; }
+.rl-what { font-size: 1.5rem; background: linear-gradient(100deg, #ffcf5a 0%, #fff7cf 35%, #ffd75e 55%, #ff9f1c 100%) 0 0 / 220% 100%; -webkit-background-clip: text; background-clip: text; animation: amtShine 3.6s linear infinite; }
+.rl.t-fun .rl-what, .rl.t-extra .rl-what, .rl.t-none .rl-what { font-size: 1.05rem; }
+.rl-who small { color: #ffd98a; letter-spacing: .04em; }
+.result-list.solo .rl { padding: 26px 14px 20px; background:
+  radial-gradient(circle at 50% -10%, rgba(255,224,138,.34), transparent 65%), linear-gradient(160deg, rgba(120,14,24,.96), rgba(52,3,9,.98)) padding-box,
+  linear-gradient(135deg, #fff3b0, #b8801a 40%, #fff0a8 60%, #b8801a) border-box; }
+.result-list.solo .rl-ic { width: 78px; height: 78px; border-radius: 22px; position: relative; box-shadow: 0 0 0 6px rgba(255,214,110,.12), 0 0 30px rgba(255,200,80,.55); animation: icFloat 3.6s ease-in-out infinite; }
+.result-list.solo .rl-ic .ic { width: 54px; height: 54px; }
+.result-list.solo .rl-what { font-size: 2.9rem; }
+.result-list.solo .rl.t-fun .rl-what, .result-list.solo .rl.t-extra .rl-what, .result-list.solo .rl.t-none .rl-what { font-size: 1.6rem; }
+.rl-total { border: 1.5px solid transparent; background:
+  linear-gradient(100deg, rgba(150,18,30,.95), rgba(70,5,12,.98)) padding-box, linear-gradient(120deg, #fff3b0, #b8801a 45%, #ffe08a) border-box; box-shadow: 0 0 24px rgba(255,200,80,.3), inset 0 0 18px rgba(255,214,110,.12); }
+.rl-total span { display: inline-flex; align-items: center; gap: 8px; color: #ffe9b0; }
+.rl-total span .ic { width: 24px; height: 24px; }
+.rl-total b { font-size: 1.7rem; background: linear-gradient(100deg, #ffcf5a, #fffbe0 45%, #ffcf5a) 0 0 / 220% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-fill-color: transparent; text-shadow: none; filter: drop-shadow(0 0 10px rgba(255,200,80,.7)); animation: amtShine 3s linear infinite; }
+
+/* bảng vàng */
+.board { border: 1.5px solid transparent; background:
+  linear-gradient(165deg, rgba(128,12,24,.92), rgba(52,3,9,.96)) padding-box, linear-gradient(135deg, #fff3b0, #b8801a 35%, #fff0a8 55%, #b8801a) border-box;
+  box-shadow: 0 0 34px rgba(255,200,80,.28), 0 12px 34px rgba(0,0,0,.45); }
+.board-title { display: flex; align-items: center; justify-content: center; gap: 10px; font: 400 1.9rem/1.1 "Great Vibes", cursive; margin-bottom: 14px; }
+.board-title span { background: linear-gradient(100deg, #ffcf5a, #fff7cf 45%, #ffcf5a); -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-fill-color: transparent; filter: drop-shadow(0 2px 6px rgba(60,0,0,.6)); }
+.board-list { gap: 8px; }
+.board-list li { grid-template-columns: 46px 1fr auto; gap: 10px; padding: 10px 14px 10px 10px; border-radius: 16px; background: rgba(0,0,0,.26); border: 1px solid rgba(255,224,138,.18); }
+.board-list li.rk1 { background: linear-gradient(100deg, rgba(255,214,110,.34), rgba(120,14,24,.5) 60%); border-color: rgba(255,224,138,.8); box-shadow: 0 0 26px rgba(255,200,80,.35); }
+.board-list li.rk2 { background: linear-gradient(100deg, rgba(220,226,240,.22), rgba(0,0,0,.25) 60%); border-color: rgba(220,226,240,.45); }
+.board-list li.rk3 { background: linear-gradient(100deg, rgba(222,150,90,.26), rgba(0,0,0,.25) 60%); border-color: rgba(222,150,90,.5); }
+.board-list span.rk { position: relative; width: 40px; height: 40px; display: grid; place-items: center; border-radius: 50%; font-size: 1rem; background: rgba(255,255,255,.08); border: 1px solid rgba(255,224,138,.25); }
+.board-list span.rk em { font: 800 1.05rem "Noto Serif Display", serif; font-style: normal; color: #ffe9b0; }
+.rk1 span.rk { background: radial-gradient(circle at 32% 25%, #fffbe0, #ffd75e 45%, #c88a14); border: 2px solid #fff3b0; box-shadow: 0 0 18px rgba(255,210,90,.8); }
+.rk2 span.rk { background: radial-gradient(circle at 32% 25%, #ffffff, #cfd6e6 50%, #8a93a8); border: 2px solid #f2f5ff; }
+.rk3 span.rk { background: radial-gradient(circle at 32% 25%, #ffe4c8, #dc9560 50%, #8c5326); border: 2px solid #ffd9b5; }
+.rk1 span.rk em, .rk2 span.rk em, .rk3 span.rk em { color: #4a0a10; }
+.ic.crown { position: absolute; width: 30px; height: 19px; top: -15px; left: 50%; margin-left: -15px; animation: icFloat 2.8s ease-in-out infinite; }
+.board-list .am { font-size: 1.2rem; background: linear-gradient(100deg, #ffcf5a, #fff7cf 45%, #ffb02e); -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-fill-color: transparent; }
