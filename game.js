@@ -609,6 +609,8 @@ function countUp(res) {
 const REVEAL_TITLES = { money: "Chúc mừng bạn nhận được", none: "Lộc may mắn đang chờ bạn", fun: "Nhiệm vụ vui dành cho bạn 🎁", extra: "Bạn được quay thêm một lượt! ✨" };
 function openReveal(res, fresh) {
   els.envelope.classList.remove("open");
+  els.envelope.dataset.tier = res.type === "money" ? (res.prize >= 200000 ? 3 : res.prize >= 50000 ? 2 : 1) : 0;
+  els.modalBg.dataset.tier = els.envelope.dataset.tier;
   els.modalTitle.textContent = REVEAL_TITLES[res.type] || REVEAL_TITLES.money;
   $("#modalClose").textContent = !fresh ? "Đóng 🧧" : res.type === "extra" ? "Quay tiếp nào 🎡" : invite && invite.spinsLeft > 0 ? "Lượt tiếp theo ➜" : "Nhận lộc 🎉";
   els.modalAmount.textContent = ""; currentWish = invite?.wish ? invite.wish : WISHES[(Math.random() * WISHES.length) | 0];

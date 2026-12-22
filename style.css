@@ -541,3 +541,91 @@ body { font-weight: 500; }
 .dp-foot { display: flex; justify-content: space-between; margin-top: 12px; }
 .dp-foot button { padding: 8px 16px; border-radius: 999px; border: 1px solid var(--glass-border); background: transparent; color: #fff4d6; font: 700 .85rem Lora, serif; cursor: pointer; }
 .dp-foot .dp-ok { background: linear-gradient(180deg, #ffe08a, #f5b83d); color: #6b0a12; border: 0; box-shadow: 0 3px 0 #b8801a; }
+
+/* =====================================================================
+   PHONG BAO LÌ XÌ — bản lung linh
+   ===================================================================== */
+.reveal { padding-top: 175px; width: min(92vw, 360px); }
+.reveal .halo { width: 640px; height: 640px; margin: -320px 0 0 -320px; top: 46%; z-index: 0;
+  background: repeating-conic-gradient(rgba(255, 226, 140, 0.34) 0 5deg, transparent 5deg 15deg);
+  -webkit-mask-image: radial-gradient(circle, #000 8%, transparent 62%); mask-image: radial-gradient(circle, #000 8%, transparent 62%); }
+.reveal .halo.h2 { animation: spinSlowRev 26s linear infinite; opacity: .6;
+  background: repeating-conic-gradient(rgba(255, 150, 90, 0.28) 0 3deg, transparent 3deg 11deg); }
+@keyframes spinSlowRev { to { transform: rotate(-360deg); } }
+.reveal .aura { position: absolute; left: 50%; top: 46%; width: 420px; height: 420px; margin: -210px 0 0 -210px; border-radius: 50%; pointer-events: none;
+  background: radial-gradient(circle, rgba(255, 214, 110, .55), rgba(255, 140, 60, .18) 45%, transparent 68%); animation: auraPulse 2.6s ease-in-out infinite; }
+@keyframes auraPulse { 0%, 100% { transform: scale(.92); opacity: .7; } 50% { transform: scale(1.08); opacity: 1; } }
+.modal-bg[data-tier="2"] .aura { background: radial-gradient(circle, rgba(255, 224, 120, .8), rgba(255, 120, 60, .28) 45%, transparent 70%); }
+.modal-bg[data-tier="3"] .aura { width: 560px; height: 560px; margin: -280px 0 0 -280px; background: radial-gradient(circle, rgba(255, 240, 160, .95), rgba(255, 110, 50, .4) 42%, transparent 70%); animation-duration: 1.8s; }
+.modal-bg[data-tier="3"] .halo { opacity: 1; animation-duration: 10s; }
+
+.sparkles { position: absolute; inset: -30px -40px; pointer-events: none; }
+.sparkles i { position: absolute; width: 14px; height: 14px; opacity: 0; transform: scale(0);
+  background: radial-gradient(circle, #fff 0 18%, rgba(255, 236, 150, .9) 30%, transparent 62%);
+  clip-path: polygon(50% 0, 60% 40%, 100% 50%, 60% 60%, 50% 100%, 40% 60%, 0 50%, 40% 40%); filter: drop-shadow(0 0 6px #ffe08a); }
+.modal-bg.open .sparkles i { animation: twinkle 2.4s ease-in-out infinite; }
+@keyframes twinkle { 0%, 100% { opacity: 0; transform: scale(0) rotate(0); } 45% { opacity: 1; transform: scale(var(--s, 1)) rotate(90deg); } 70% { opacity: .7; transform: scale(calc(var(--s, 1) * .7)) rotate(150deg); } }
+.sparkles i:nth-child(1) { left:8%; top:18%; animation-delay:0.37s; --s:0.85; }
+.sparkles i:nth-child(2) { left:92%; top:14%; animation-delay:0.74s; --s:1.10; }
+.sparkles i:nth-child(3) { left:18%; top:40%; animation-delay:1.11s; --s:1.35; }
+.sparkles i:nth-child(4) { left:84%; top:38%; animation-delay:1.48s; --s:0.60; }
+.sparkles i:nth-child(5) { left:4%; top:60%; animation-delay:1.85s; --s:0.85; }
+.sparkles i:nth-child(6) { left:96%; top:58%; animation-delay:2.22s; --s:1.10; }
+.sparkles i:nth-child(7) { left:14%; top:80%; animation-delay:0.19s; --s:1.35; }
+.sparkles i:nth-child(8) { left:88%; top:78%; animation-delay:0.56s; --s:0.60; }
+.sparkles i:nth-child(9) { left:30%; top:8%; animation-delay:0.93s; --s:0.85; }
+.sparkles i:nth-child(10) { left:70%; top:6%; animation-delay:1.30s; --s:1.10; }
+.sparkles i:nth-child(11) { left:50%; top:2%; animation-delay:1.67s; --s:1.35; }
+.sparkles i:nth-child(12) { left:26%; top:92%; animation-delay:2.04s; --s:0.60; }
+.sparkles i:nth-child(13) { left:74%; top:94%; animation-delay:0.01s; --s:0.85; }
+.sparkles i:nth-child(14) { left:6%; top:36%; animation-delay:0.38s; --s:1.10; }
+.sparkles i:nth-child(15) { left:94%; top:34%; animation-delay:0.75s; --s:1.35; }
+.sparkles i:nth-child(16) { left:50%; top:98%; animation-delay:1.12s; --s:0.60; }
+
+.reveal > * { position: relative; z-index: 1; }
+.reveal > .halo, .reveal > .aura, .reveal > .sparkles { position: absolute; z-index: 0; }
+.reveal > .sparkles { z-index: 6; }
+
+.envelope { height: 236px; filter: drop-shadow(0 18px 28px rgba(0, 0, 0, .6)) drop-shadow(0 0 22px rgba(255, 190, 80, .3)); }
+.modal-bg.open .envelope { animation: envIn .9s cubic-bezier(.34, 1.56, .64, 1) both, envFloat 4s ease-in-out 1.6s infinite; }
+@keyframes envFloat { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+.env-back { border-radius: 14px; border: 2px solid #f5b83d; background:
+  radial-gradient(circle at 50% 120%, rgba(255, 200, 90, .22), transparent 60%), linear-gradient(160deg, #a30f1a, #5e0810); }
+.env-front { border-radius: 14px; background:
+  radial-gradient(circle at 18% 100%, rgba(255, 214, 110, .30) 0 14px, transparent 15px) 0 0 / 46px 46px,
+  radial-gradient(circle at 18% 100%, transparent 0 20px, rgba(255, 214, 110, .22) 21px 22px, transparent 23px) 0 0 / 46px 46px,
+  linear-gradient(170deg, #e0303a, #a30f1a 55%, #8c0c16); clip-path: polygon(0 34%, 50% 66%, 100% 34%, 100% 100%, 0 100%); overflow: hidden; }
+.env-front::after, .env-flap::after { content: ""; position: absolute; inset: 0; transform: translateX(-120%);
+  background: linear-gradient(105deg, transparent 35%, rgba(255, 255, 255, .38) 50%, transparent 65%); animation: sheen 3.4s ease-in-out 1.2s infinite; }
+@keyframes sheen { 0% { transform: translateX(-120%); } 45%, 100% { transform: translateX(120%); } }
+.env-flap { border-radius: 14px 14px 0 0; background:
+  radial-gradient(circle at 50% 0, rgba(255, 220, 130, .35), transparent 55%), linear-gradient(180deg, #ef3b45, #b3121f); overflow: hidden; }
+.env-trim { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 4; pointer-events: none; filter: drop-shadow(0 1px 2px rgba(0, 0, 0, .4)); }
+.env-seal { width: 58px; height: 58px; margin: -29px 0 0 -29px; z-index: 6; font-size: 1.7rem; color: #7a0a12;
+  background: radial-gradient(circle at 35% 28%, #fffbe0, #ffd75e 45%, #d9971f 78%, #a8700f);
+  border: 2px solid #fff3b0; box-shadow: 0 0 0 4px rgba(184, 128, 26, .7), 0 6px 14px rgba(0, 0, 0, .5), 0 0 26px rgba(255, 210, 90, .75); animation: sealGlow 2.2s ease-in-out infinite; }
+@keyframes sealGlow { 0%, 100% { box-shadow: 0 0 0 4px rgba(184, 128, 26, .7), 0 6px 14px rgba(0, 0, 0, .5), 0 0 18px rgba(255, 210, 90, .5); } 50% { box-shadow: 0 0 0 4px rgba(255, 224, 138, .9), 0 6px 14px rgba(0, 0, 0, .5), 0 0 38px rgba(255, 224, 120, 1); } }
+
+.env-card { height: 200px; left: 8%; right: 8%; padding: 18px 14px 0; border-radius: 14px; overflow: hidden;
+  background: radial-gradient(circle at 50% 0, #fffdf0, transparent 60%), linear-gradient(160deg, #fff6d0, #ffe08a 55%, #f5b83d);
+  border: 2px solid #fff3b0; box-shadow: 0 0 0 2px #c98d1d, 0 0 34px rgba(255, 214, 110, .8) inset; }
+.env-card::before { content: "福"; position: absolute; left: 50%; top: 52%; transform: translate(-50%, -50%); font: 800 9rem/1 "Noto Serif Display", serif; color: rgba(190, 120, 20, .08); pointer-events: none; }
+.env-card::after { content: ""; position: absolute; inset: 0; background: linear-gradient(105deg, transparent 38%, rgba(255, 255, 255, .65) 50%, transparent 62%); transform: translateX(-130%); animation: sheen 3s ease-in-out 2s infinite; pointer-events: none; }
+.env-card .cn { position: absolute; width: 22px; height: 22px; border: 2px solid #c98d1d; opacity: .85; }
+.env-card .cn.tl { left: 7px; top: 7px; border-right: 0; border-bottom: 0; border-radius: 8px 0 0 0; }
+.env-card .cn.tr { right: 7px; top: 7px; border-left: 0; border-bottom: 0; border-radius: 0 8px 0 0; }
+.env-card .cn.bl { left: 7px; bottom: 7px; border-right: 0; border-top: 0; border-radius: 0 0 0 8px; }
+.env-card .cn.br { right: 7px; bottom: 7px; border-left: 0; border-top: 0; border-radius: 0 0 8px 0; }
+.env-card .t { font-size: .84rem; letter-spacing: .08em; text-transform: uppercase; color: #8c0f1a; position: relative; }
+.env-card .amount { position: relative; text-shadow: none; font-size: 3rem; margin-top: 8px; color: transparent; -webkit-text-fill-color: transparent;
+  background: linear-gradient(100deg, #8c0f1a 18%, #d4202a 40%, #ff8a2e 50%, #d4202a 60%, #8c0f1a 82%) 0 0 / 250% 100%; -webkit-background-clip: text; background-clip: text;
+  filter: drop-shadow(0 2px 3px rgba(120, 20, 10, .35)); animation: amtShine 3s linear infinite; }
+@keyframes amtShine { to { background-position: -250% 0; } }
+.env-card .amount.txt { font-size: 1.6rem; }
+.env-card .rule { position: relative; display: flex; align-items: center; justify-content: center; gap: 8px; margin: 10px 18px 6px; color: #b8801a; }
+.env-card .rule i { flex: 1; height: 1.5px; background: linear-gradient(90deg, transparent, #c98d1d, transparent); }
+.env-card .rule b { font-size: .8rem; }
+.env-card .sub { position: relative; font: italic 600 .8rem Lora, serif; color: #8c0f1a; opacity: .85; }
+.envelope.open .env-card { transform: translateY(-150px) scale(1); }
+
+.reveal .wish { font-family: "Great Vibes", cursive; font-style: normal; font-size: 1.75rem; line-height: 1.3; margin: 30px 4px 20px; color: #fff0b8; text-shadow: 0 0 14px rgba(255, 190, 70, .55), 0 2px 4px rgba(60, 0, 0, .6); }

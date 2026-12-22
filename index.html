@@ -114,16 +114,24 @@
   <!-- Modal: phong bao mở ra -->
   <div class="modal-bg" id="modalBg">
     <div class="reveal" role="dialog" aria-modal="true">
-      <div class="halo"></div>
+      <div class="halo"></div><div class="halo h2"></div><div class="aura"></div>
+      <div class="sparkles"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
       <div class="envelope" id="envelope">
         <div class="env-back"></div>
         <div class="env-card">
+          <span class="cn tl"></span><span class="cn tr"></span><span class="cn bl"></span><span class="cn br"></span>
           <div class="t" id="modalTitle">Chúc mừng bạn nhận được</div>
           <span class="amount" id="modalAmount"></span>
+          <div class="rule"><i></i><b>✦</b><i></i></div>
+          <div class="sub">Lộc xuân Đinh Mùi 2027</div>
         </div>
         <div class="env-front"></div>
+        <svg class="env-trim" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+          <defs><linearGradient id="trimG" x1="0" x2="1"><stop offset="0" stop-color="#b8801a"/><stop offset=".3" stop-color="#fff3b0"/><stop offset=".5" stop-color="#f5b83d"/><stop offset=".7" stop-color="#fff3b0"/><stop offset="1" stop-color="#b8801a"/></linearGradient></defs>
+          <path d="M0 34 L50 66 L100 34" fill="none" stroke="url(#trimG)" stroke-width="2.4" vector-effect="non-scaling-stroke" stroke-linejoin="round"/>
+        </svg>
         <div class="env-flap"></div>
-        <div class="env-seal">福</div>
+        <div class="env-seal"><span>福</span></div>
       </div>
       <p class="wish" id="modalWish"></p>
       <div class="actions"><button class="btn" id="modalClose">Nhận lộc 🎉</button><button class="btn share" id="shareBtn">📤 Khoe lì xì</button></div>
@@ -133,6 +141,6 @@
   <div class="toast" id="toast"></div>
 
   <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
-  <script type="module" src="game.js?v=13"></script>
+  <script type="module" src="game.js?v=14"></script>
 </body>
 </html>
