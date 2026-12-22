@@ -5,17 +5,30 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta name="robots" content="noindex,nofollow" />
   <title>Quản trị · Lì Xì Tết 2027</title>
-  <link rel="stylesheet" href="style.css?v=8" />
+  <link rel="stylesheet" href="style.css?v=9" />
 </head>
-<body>
+<body class="player admin">
+  <canvas id="amb"></canvas>
+  <div class="garland" aria-hidden="true">
+    <svg viewBox="0 0 400 44" preserveAspectRatio="none"><path d="M0 2 Q200 52 400 2" fill="none" stroke="#f5b83d" stroke-width="3" stroke-linecap="round" stroke-dasharray="0.1 9" /><path d="M0 2 Q200 52 400 2" fill="none" stroke="rgba(255,224,138,.5)" stroke-width="1" /></svg>
+  </div>
+  <div class="lantern l1" style="--s:1;--len:16;--d:0s" aria-hidden="true"><div class="cord"></div><div class="cap"></div><div class="body">福</div><div class="tassel"></div></div>
+  <div class="lantern l2" style="--s:0.7;--len:34;--d:-1.2s;--t:3s" aria-hidden="true"><div class="cord"></div><div class="cap"></div><div class="body">春</div><div class="tassel"></div></div>
+  <div class="lantern r1" style="--s:1;--len:16;--d:-1.8s" aria-hidden="true"><div class="cord"></div><div class="cap"></div><div class="body">禄</div><div class="tassel"></div></div>
+  <div class="lantern r2" style="--s:0.7;--len:34;--d:-0.6s;--t:3.3s" aria-hidden="true"><div class="cord"></div><div class="cap"></div><div class="body">寿</div><div class="tassel"></div></div>
+
   <div class="gate" id="gate">
-    <div class="glass box">
-      <h2 class="gold-text" style="font-size:1.6rem">Chủ nhà</h2>
-      <p>Đăng nhập để vào trang quản trị</p>
-      <input type="text" id="email" inputmode="email" autocomplete="username" placeholder="Email" style="width:100%;margin-top:14px;letter-spacing:normal;text-align:left" />
-      <input type="password" id="password" autocomplete="current-password" placeholder="Mật khẩu" style="width:100%;margin:10px 0 14px;letter-spacing:normal;text-align:left" />
-      <button class="btn" id="loginBtn">Đăng nhập</button>
-      <p id="loginErr" class="hint" style="color:#ffb0b0;min-height:1.2em"></p>
+    <div class="login glass">
+      <div class="seal"><span>福</span></div>
+      <h2 class="gold-text login-title">Chủ Nhà</h2>
+      <p class="login-sub">Đăng nhập để quản lý lì xì Tết 2027</p>
+      <form id="loginForm" novalidate>
+        <label class="field"><span class="ico">✉️</span><input id="email" type="email" placeholder=" " autocomplete="username" inputmode="email" /><em>Email</em></label>
+        <label class="field"><span class="ico">🔑</span><input id="password" type="password" placeholder=" " autocomplete="current-password" /><em>Mật khẩu</em><button type="button" class="eye" id="togglePw" aria-label="Hiện/ẩn mật khẩu">👁</button></label>
+        <button class="login-btn" id="loginBtn" type="submit"><span class="lbl">Đăng nhập</span><span class="spin"></span></button>
+        <p id="loginErr" class="login-err" role="alert"></p>
+      </form>
+      <p class="login-foot">🧧 Chúc năm mới vạn sự như ý</p>
     </div>
   </div>
 
@@ -83,6 +96,7 @@
   </main>
 
   <div class="toast" id="toast"></div>
-  <script type="module" src="admin.js?v=7"></script>
+  <script type="module" src="ambient.js?v=1"></script>
+  <script type="module" src="admin.js?v=8"></script>
 </body>
 </html>

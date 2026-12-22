@@ -277,9 +277,6 @@ th { color: var(--gold-300); font-weight: 500; font-size: 0.78rem; text-transfor
 .badge.pending { background: rgba(255, 140, 80, 0.25); color: #ffc09a; }
 .hint { font-size: 0.8rem; opacity: 0.75; margin-top: 8px; }
 .prize-row { display: grid; grid-template-columns: 1fr 1fr 70px 40px; gap: 8px; align-items: center; margin-bottom: 8px; }
-.gate { position: fixed; inset: 0; z-index: 100; display: grid; place-items: center; background: radial-gradient(ellipse at 50% 20%, #b3141f, #3a0308); padding: 18px; }
-.gate .box { padding: 28px; width: min(90vw, 340px); text-align: center; }
-.gate input { width: 100%; margin: 14px 0; text-align: center; letter-spacing: 0.4em; }
 .toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); z-index: 200; padding: 10px 20px; border-radius: 999px; background: #1e1e1e; color: #fff; font-size: 0.9rem; opacity: 0; transition: opacity 0.25s; pointer-events: none; }
 .toast.show { opacity: 1; }
 
@@ -332,3 +329,55 @@ th { color: var(--gold-300); font-weight: 500; font-size: 0.78rem; text-transfor
 .fortune p { font-size: 0.95rem; line-height: 1.5; font-weight: 500; }
 .f-luck { margin-top: 10px; font-size: 0.95rem; }
 .f-luck b { color: var(--gold-300); font-size: 1.2rem; }
+
+/* =====================================================================
+   TRANG ĐĂNG NHẬP ADMIN
+   ===================================================================== */
+body.admin #amb { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0; }
+.gate { position: fixed; inset: 0; z-index: 6; display: grid; place-items: center; padding: 18px; overflow-y: auto; }
+.login {
+  position: relative; width: min(92vw, 390px); padding: 62px 28px 24px; text-align: center; margin-top: 44px;
+  background: linear-gradient(160deg, rgba(255, 255, 255, 0.14), rgba(255, 255, 255, 0.05));
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.5), 0 0 60px rgba(255, 180, 70, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+  animation: loginIn 0.9s cubic-bezier(0.34, 1.4, 0.64, 1) both;
+}
+@keyframes loginIn { from { opacity: 0; transform: translateY(40px) scale(0.92); } to { opacity: 1; transform: none; } }
+.login.shake { animation: loginShake 0.45s; }
+@keyframes loginShake { 0%, 100% { transform: none; } 20% { transform: translateX(-10px); } 40% { transform: translateX(9px); } 60% { transform: translateX(-6px); } 80% { transform: translateX(4px); } }
+
+.seal {
+  position: absolute; left: 50%; top: -44px; width: 88px; height: 88px; margin-left: -44px; border-radius: 50%; display: grid; place-items: center;
+  background: radial-gradient(circle at 35% 30%, #fff3b0, #f5b83d 55%, #b8801a); box-shadow: 0 8px 22px rgba(0, 0, 0, 0.5), 0 0 30px rgba(255, 200, 80, 0.55);
+  animation: sealGlow 2.6s ease-in-out infinite alternate;
+}
+.seal::before { content: ""; position: absolute; inset: -9px; border-radius: 50%; border: 2px dashed rgba(255, 224, 138, 0.7); animation: spinSlow 18s linear infinite; }
+.seal span { font: 900 2.6rem "Playfair Display", serif; color: #a30f1a; text-shadow: 0 2px 0 rgba(255, 255, 255, 0.5); }
+@keyframes sealGlow { from { box-shadow: 0 8px 22px rgba(0, 0, 0, 0.5), 0 0 18px rgba(255, 200, 80, 0.4); } to { box-shadow: 0 8px 22px rgba(0, 0, 0, 0.5), 0 0 42px rgba(255, 210, 100, 0.85); } }
+.login-title { font-size: 2rem; letter-spacing: 0.04em; }
+.login-sub { margin: 4px 0 22px; font-size: 0.92rem; color: #ffe9b0; opacity: 0.9; }
+
+.field { position: relative; display: block; margin-bottom: 14px; text-align: left; }
+.field .ico { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); font-size: 1.05rem; opacity: 0.85; pointer-events: none; }
+.field input {
+  width: 100%; min-width: 0; padding: 22px 46px 8px 44px; border-radius: 14px; border: 1px solid var(--glass-border); outline: none;
+  background: rgba(0, 0, 0, 0.28); color: #fff; font: 500 1rem "Be Vietnam Pro", sans-serif; letter-spacing: normal; transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
+}
+.field input:focus { border-color: var(--gold-300); background: rgba(0, 0, 0, 0.38); box-shadow: 0 0 0 3px rgba(255, 214, 110, 0.22), 0 0 24px rgba(255, 200, 80, 0.25); }
+.field input:-webkit-autofill { -webkit-text-fill-color: #fff; -webkit-box-shadow: 0 0 0 40px #5a0a12 inset; caret-color: #fff; }
+.field em { position: absolute; left: 44px; top: 50%; transform: translateY(-50%); font-style: normal; color: rgba(255, 233, 176, 0.7); pointer-events: none; transition: all 0.18s; }
+.field input:focus + em, .field input:not(:placeholder-shown) + em { top: 14px; transform: none; font-size: 0.7rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--gold-300); }
+.field .eye { position: absolute; right: 8px; top: 50%; transform: translateY(-50%); width: 36px; height: 36px; border: 0; border-radius: 50%; background: transparent; cursor: pointer; font-size: 1.05rem; color: var(--gold-300); }
+.field .eye:hover { background: rgba(255, 224, 138, 0.15); }
+
+.login-btn {
+  position: relative; overflow: hidden; width: 100%; margin-top: 6px; padding: 15px; border: 0; border-radius: 999px; cursor: pointer;
+  font: 900 1.05rem "Be Vietnam Pro", sans-serif; letter-spacing: 0.06em; color: #6b0a12; background: linear-gradient(180deg, #fff6c2, #f5b83d 55%, #d9961f);
+  box-shadow: 0 5px 0 #9a6410, 0 12px 26px rgba(0, 0, 0, 0.4); transition: transform 0.1s;
+}
+.login-btn::after { content: ""; position: absolute; top: 0; bottom: 0; width: 40%; left: -60%; background: linear-gradient(100deg, transparent, rgba(255, 255, 255, 0.7), transparent); transform: skewX(-20deg); animation: sweep 3s ease-in-out infinite; }
+.login-btn:active:not(:disabled) { transform: translateY(3px); box-shadow: 0 2px 0 #9a6410, 0 6px 14px rgba(0, 0, 0, 0.4); }
+.login-btn:disabled { cursor: wait; filter: brightness(0.9); }
+.login-btn .spin { display: none; width: 18px; height: 18px; border-radius: 50%; border: 3px solid rgba(107, 10, 18, 0.3); border-top-color: #6b0a12; animation: spinSlow 0.7s linear infinite; margin: 0 auto; }
+.login-btn.loading .lbl { display: none; } .login-btn.loading .spin { display: block; }
+.login-err { min-height: 1.3em; margin-top: 12px; font-size: 0.86rem; line-height: 1.4; color: #ffb4b4; }
+.login-foot { margin-top: 8px; font-size: 0.8rem; color: var(--gold-300); opacity: 0.8; }

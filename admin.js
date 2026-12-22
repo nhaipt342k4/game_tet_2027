@@ -26,22 +26,23 @@ const AUTH_ERR = {
   "auth/invalid-email": "Email không hợp lệ",
   "auth/too-many-requests": "Thử sai quá nhiều lần, hãy đợi vài phút rồi thử lại",
   "auth/network-request-failed": "Lỗi mạng, hãy thử lại",
+  "auth/configuration-not-found": "Dự án Firebase chưa bật Authentication (Build → Authentication → Get started)",
   "auth/operation-not-allowed": "Chưa bật Email/Password trong Firebase Authentication",
 };
 async function login() {
   const email = $("#email").value.trim(), pw = $("#password").value;
-  if (!email || !pw) return ($("#loginErr").textContent = "Nhập email và mật khẩu");
-  $("#loginBtn").disabled = true; $("#loginErr").textContent = "";
+  if (!email || !pw) { shake(); return ($("#loginErr").textContent = "Nhập email và mật khẩu"); }
+  $("#loginBtn").disabled = true; $("#loginBtn").classList.add("loading"); $("#loginErr").textContent = "";
   try { await signInWithEmailAndPassword(auth, email, pw); }
-  catch (e) { $("#loginErr").textContent = AUTH_ERR[e.code] || "Lỗi đăng nhập: " + e.code; $("#password").value = ""; }
-  finally { $("#loginBtn").disabled = false; }
+  catch (e) { shake(); $("#loginErr").textContent = AUTH_ERR[e.code] || "Lỗi đăng nhập: " + e.code; $("#password").value = ""; $("#password").focus(); }
+  finally { $("#loginBtn").disabled = false; $("#loginBtn").classList.remove("loading"); }
 }
 async function denied() { // đăng nhập được nhưng không phải tài khoản chủ nhà
   sessionStorage.setItem("tetDenied", "1"); await signOut(auth); location.reload();
 }
-$("#loginBtn").onclick = login;
-$("#password").addEventListener("keydown", (e) => e.key === "Enter" && login());
-$("#email").addEventListener("keydown", (e) => e.key === "Enter" && $("#password").focus());
+$("#loginForm").addEventListener("submit", (e) => { e.preventDefault(); login(); });
+$("#togglePw").onclick = () => { const p = $("#password"); const show = p.type === "password"; p.type = show ? "text" : "password"; $("#togglePw").textContent = show ? "🙈" : "👁"; };
+const shake = () => { const b = $(".login"); b.classList.remove("shake"); void b.offsetWidth; b.classList.add("shake"); };
 $("#logoutBtn").onclick = async () => { await signOut(auth); location.reload(); };
 
 /* ---------- Chính ---------- */
