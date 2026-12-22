@@ -3,9 +3,13 @@ import { getDatabase, ref, onValue, get, runTransaction, update } from "https://
 import { firebaseConfig, isConfigured } from "./firebase-config.js?v=3";
 
 const $ = (s) => document.querySelector(s);
+const rand = (a, b) => a + Math.random() * (b - a);
 const fmt = (n) => Number(n).toLocaleString("vi-VN") + "đ";
 const shortLabel = (n) => (n === 0 ? "May mắn" : n >= 1e6 ? n / 1e6 + "tr" : n >= 1000 ? n / 1000 + "K" : String(n));
 const labelOf = (n) => (n === 0 ? "Chúc may mắn" : fmt(n));
+const esc = (s) => String(s).replace(/[&<>"']/g, (m) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
+const TWO_PI = Math.PI * 2;
+const buzz = (p) => { try { navigator.vibrate && navigator.vibrate(p); } catch (_) {} };
 
 const DEFAULT_PRIZES = [
   { value: 5000, weight: 25 }, { value: 10000, weight: 25 }, { value: 20000, weight: 20 },
@@ -20,6 +24,7 @@ const WISHES = [
   "An khang thịnh vượng, phát tài phát lộc, vạn sự hanh thông!",
   "Tết đến xuân về, chúc bạn luôn xinh đẹp, mạnh khỏe, hạnh phúc ngập tràn!",
 ];
+const wish = () => "“" + WISHES[(Math.random() * WISHES.length) | 0] + "”";
 
 /* ====================== Trạng thái ====================== */
 const token = new URLSearchParams(location.search).get("token");
@@ -27,12 +32,13 @@ let prizes = DEFAULT_PRIZES.slice();
 let invite; // undefined = đang tải, null = không tồn tại
 let rot = 0;
 let spinning = false;
-let pointerKick = 0;
+let ledMode = "idle"; // idle | spin | win
+let fxOn = localStorage.getItem("tetFx") !== "0";
 
 const els = {
-  greeting: $("#greeting"), spin: $("#spinBtn"), pointer: $("#pointer"), canvas: $("#wheel"),
+  greeting: $("#greeting"), spin: $("#spinBtn"), pointer: $("#pointer"), canvas: $("#wheel"), stage: $("#stage"),
   resultCard: $("#resultCard"), resultAmount: $("#resultAmount"),
-  modalBg: $("#modalBg"), modalAmount: $("#modalAmount"), modalWish: $("#modalWish"), modalTitle: $("#modalTitle"),
+  modalBg: $("#modalBg"), envelope: $("#envelope"), modalAmount: $("#modalAmount"), modalWish: $("#modalWish"), modalTitle: $("#modalTitle"),
 };
 
 function normalizePrizes(raw) {
@@ -92,25 +98,24 @@ const Sound = (() => {
     nextT = ctx.currentTime + 0.1;
     timer = setInterval(schedule, 100);
   }
-  function stopMusic() {
-    if (mp3) mp3.pause();
-    clearInterval(timer); timer = null;
-  }
+  function stopMusic() { if (mp3) mp3.pause(); clearInterval(timer); timer = null; }
   return {
     get on() { return on; },
-    toggle() {
-      on = !on; localStorage.setItem("tetSound", on ? "1" : "0");
-      on ? startMusic() : stopMusic();
-      return on;
-    },
+    toggle() { on = !on; localStorage.setItem("tetSound", on ? "1" : "0"); on ? startMusic() : stopMusic(); return on; },
     start: startMusic,
     tick() {
       if (!on) return; ensure();
-      const t = ctx.currentTime;
-      const o = ctx.createOscillator(), g = ctx.createGain();
+      const t = ctx.currentTime, o = ctx.createOscillator(), g = ctx.createGain();
       o.type = "square"; o.frequency.setValueAtTime(1900, t); o.frequency.exponentialRampToValueAtTime(700, t + 0.03);
       g.gain.setValueAtTime(0.09, t); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.05);
       o.connect(g); g.connect(master); o.start(t); o.stop(t + 0.06);
+    },
+    pop() { // tiếng nổ pháo nhỏ
+      if (!on) return; ensure();
+      const t = ctx.currentTime, len = ctx.sampleRate * 0.25, buf = ctx.createBuffer(1, len, ctx.sampleRate), d = buf.getChannelData(0);
+      for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 3);
+      const s = ctx.createBufferSource(), g = ctx.createGain(); s.buffer = buf; g.gain.value = 0.22;
+      s.connect(g); g.connect(master); s.start(t);
     },
     win() {
       if (!on) return; ensure();
@@ -123,34 +128,138 @@ const Sound = (() => {
   };
 })();
 
-/* ====================== Hoa đào / mai rơi ====================== */
-const petalCanvas = $("#petals"), pctx = petalCanvas.getContext("2d");
+/* ====================== Canvas: nền, hoa rơi, pháo hoa ====================== */
+const bgC = $("#bg"), petalC = $("#petals"), fxC = $("#fx");
+const bgX = bgC.getContext("2d"), pX = petalC.getContext("2d"), fxX = fxC.getContext("2d");
+let W = innerWidth, H = innerHeight;
 let petalSpeed = parseFloat(localStorage.getItem("tetPetalSpeed") ?? "1");
+
+function star(ctx, x, y, r) { // lấp lánh 4 cánh
+  ctx.beginPath();
+  ctx.moveTo(x, y - r); ctx.quadraticCurveTo(x, y, x + r, y); ctx.quadraticCurveTo(x, y, x, y + r);
+  ctx.quadraticCurveTo(x, y, x - r, y); ctx.quadraticCurveTo(x, y, x, y - r); ctx.fill();
+}
+
+/* --- pháo hoa --- */
+function makeFW(canvas, ctx, alpha = 1) {
+  const rockets = [], sparks = [];
+  const burst = (x, y, color, n = 46) => {
+    const ring = Math.random() < 0.4;
+    for (let i = 0; i < n; i++) {
+      const a = (TWO_PI * i) / n + rand(0, 0.15), v = ring ? 3.2 : rand(1.2, 4);
+      sparks.push({ x, y, px: x, py: y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: 1, decay: rand(0.011, 0.022), c: color, s: rand(1.3, 2.6) });
+    }
+    Sound.pop();
+  };
+  return {
+    burst,
+    launch(x, ty, color) { rockets.push({ x, y: canvas.height + 8, vy: -rand(9, 11), ty, c: color }); },
+    get busy() { return rockets.length > 0 || sparks.length > 0; },
+    step() {
+      ctx.globalCompositeOperation = "lighter";
+      for (let i = rockets.length - 1; i >= 0; i--) {
+        const r = rockets[i]; r.y += r.vy; r.vy *= 0.985;
+        sparks.push({ x: r.x, y: r.y, px: r.x, py: r.y + 6, vx: rand(-0.3, 0.3), vy: rand(0.2, 1), life: 0.7, decay: 0.06, c: "#ffd37a", s: 1.6 });
+        if (r.y <= r.ty || r.vy > -2.2) { burst(r.x, r.y, r.c); rockets.splice(i, 1); }
+      }
+      ctx.lineCap = "round";
+      for (let i = sparks.length - 1; i >= 0; i--) {
+        const s = sparks[i]; s.px = s.x; s.py = s.y;
+        s.vx *= 0.985; s.vy = s.vy * 0.985 + 0.045; s.x += s.vx; s.y += s.vy; s.life -= s.decay;
+        if (s.life <= 0) { sparks.splice(i, 1); continue; }
+        ctx.globalAlpha = Math.min(1, s.life * 1.2) * alpha; ctx.strokeStyle = s.c; ctx.lineWidth = s.s;
+        ctx.beginPath(); ctx.moveTo(s.px, s.py); ctx.lineTo(s.x, s.y); ctx.stroke();
+      }
+      ctx.globalAlpha = 1; ctx.globalCompositeOperation = "source-over";
+    },
+  };
+}
+const FW_COLORS = ["#ffd75e", "#ff5a4d", "#ff9ec0", "#ffffff", "#ffb02e", "#8fe9ff"];
+const bgFW = makeFW(bgC, bgX, 0.55); // pháo hoa nền, mờ
+const fxFW = makeFW(fxC, fxX, 1);    // pháo hoa chúc mừng
+
+/* --- nền: sao lấp lánh + bụi vàng bokeh --- */
+let stars = [], bokeh = [];
+function initBg() {
+  stars = Array.from({ length: Math.min(110, ((W * H) / 9000) | 0) }, () => ({ x: Math.random() * W, y: Math.random() * H, r: rand(0.5, 1.7), ph: rand(0, 6.28), sp: rand(0.6, 2) }));
+  bokeh = Array.from({ length: 16 }, () => ({ x: Math.random() * W, y: Math.random() * H, r: rand(14, 46), vy: rand(0.08, 0.3), a: rand(0.05, 0.13), ph: rand(0, 6.28) }));
+}
+function drawBg(t) {
+  bgX.clearRect(0, 0, W, H);
+  bgX.fillStyle = "#fff3c4";
+  for (const s of stars) {
+    bgX.globalAlpha = 0.25 + 0.75 * Math.abs(Math.sin(t / 1000 * s.sp + s.ph));
+    bgX.beginPath(); bgX.arc(s.x, s.y, s.r, 0, TWO_PI); bgX.fill();
+  }
+  for (const b of bokeh) {
+    b.y -= b.vy; b.x += Math.sin(t / 2500 + b.ph) * 0.2;
+    if (b.y < -b.r) { b.y = H + b.r; b.x = Math.random() * W; }
+    const g = bgX.createRadialGradient(b.x, b.y, 0, b.x, b.y, b.r);
+    g.addColorStop(0, `rgba(255,214,110,${b.a * 1.6})`); g.addColorStop(1, "rgba(255,214,110,0)");
+    bgX.globalAlpha = 1; bgX.fillStyle = g; bgX.beginPath(); bgX.arc(b.x, b.y, b.r, 0, TWO_PI); bgX.fill();
+  }
+  bgX.globalAlpha = 1;
+  bgFW.step();
+}
+let nextAmbient = 0;
+function ambientFireworks(t) {
+  if (t < nextAmbient || document.hidden) return;
+  nextAmbient = t + rand(3200, 6500);
+  bgFW.launch(rand(W * 0.1, W * 0.9), rand(H * 0.1, H * 0.4), FW_COLORS[(Math.random() * FW_COLORS.length) | 0]);
+}
+
+/* --- vệt lấp lánh theo ngón tay / chuột --- */
+const trail = [];
+let lastTrail = 0;
+addEventListener("pointermove", (e) => {
+  if (!fxOn || performance.now() - lastTrail < 28) return; lastTrail = performance.now();
+  for (let i = 0; i < 2; i++) trail.push({ x: e.clientX + rand(-6, 6), y: e.clientY + rand(-6, 6), vx: rand(-0.6, 0.6), vy: rand(0.2, 1.2), life: 1, r: rand(3, 7) });
+});
+function drawFx() {
+  if (!fxOn) return;
+  const need = fxFW.busy || trail.length;
+  if (!need && !drawFx.dirty) return;
+  fxX.clearRect(0, 0, W, H); drawFx.dirty = need;
+  fxFW.step();
+  fxX.globalCompositeOperation = "lighter"; fxX.fillStyle = "#ffe9a0";
+  for (let i = trail.length - 1; i >= 0; i--) {
+    const p = trail[i]; p.x += p.vx; p.y += p.vy; p.life -= 0.035;
+    if (p.life <= 0) { trail.splice(i, 1); continue; }
+    fxX.globalAlpha = p.life; star(fxX, p.x, p.y, p.r * p.life);
+  }
+  fxX.globalAlpha = 1; fxX.globalCompositeOperation = "source-over";
+}
+
+/* --- cánh hoa đào / mai --- */
 const COLORS = ["#ffb7c5", "#ff8fab", "#ffd0dc", "#ffd54a", "#fff0b3"];
 const petals = [];
-function resizePetals() { petalCanvas.width = innerWidth; petalCanvas.height = innerHeight; }
 function newPetal(initial) {
   return {
-    x: Math.random() * innerWidth, y: initial ? Math.random() * innerHeight : -20,
+    x: Math.random() * W, y: initial ? Math.random() * H : -20,
     s: 6 + Math.random() * 8, vy: 0.5 + Math.random() * 1.1, sway: 0.4 + Math.random() * 0.9,
     ph: Math.random() * 6.28, r: Math.random() * 6.28, vr: (Math.random() - 0.5) * 0.04,
     c: COLORS[(Math.random() * COLORS.length) | 0],
   };
 }
-resizePetals(); addEventListener("resize", resizePetals);
 for (let i = 0; i < 42; i++) petals.push(newPetal(true));
 function drawPetals() {
-  pctx.clearRect(0, 0, petalCanvas.width, petalCanvas.height);
+  pX.clearRect(0, 0, W, H);
   for (const p of petals) {
     p.y += p.vy * petalSpeed; p.ph += 0.02 * petalSpeed; p.x += Math.sin(p.ph) * p.sway * petalSpeed; p.r += p.vr * petalSpeed;
-    if (p.y > innerHeight + 20) Object.assign(p, newPetal(false));
-    pctx.save(); pctx.translate(p.x, p.y); pctx.rotate(p.r); pctx.fillStyle = p.c; pctx.globalAlpha = 0.85;
+    if (p.y > H + 20) Object.assign(p, newPetal(false));
+    pX.save(); pX.translate(p.x, p.y); pX.rotate(p.r); pX.fillStyle = p.c; pX.globalAlpha = 0.85;
     const s = p.s;
-    pctx.beginPath(); pctx.moveTo(0, -s);
-    pctx.bezierCurveTo(s * 0.9, -s * 0.6, s * 0.7, s * 0.6, 0, s);
-    pctx.bezierCurveTo(-s * 0.7, s * 0.6, -s * 0.9, -s * 0.6, 0, -s);
-    pctx.fill(); pctx.restore();
+    pX.beginPath(); pX.moveTo(0, -s);
+    pX.bezierCurveTo(s * 0.9, -s * 0.6, s * 0.7, s * 0.6, 0, s);
+    pX.bezierCurveTo(-s * 0.7, s * 0.6, -s * 0.9, -s * 0.6, 0, -s);
+    pX.fill(); pX.restore();
   }
+}
+
+function resizeAll() {
+  W = innerWidth; H = innerHeight;
+  for (const c of [bgC, petalC, fxC]) { c.width = W; c.height = H; }
+  initBg(); resizeWheel();
 }
 
 /* ====================== Vẽ vòng quay ====================== */
@@ -158,71 +267,132 @@ const wctx = els.canvas.getContext("2d");
 let S = 440;
 function resizeWheel() {
   const dpr = Math.min(devicePixelRatio || 1, 2);
-  S = els.canvas.clientWidth;
+  S = els.canvas.clientWidth || 440;
   els.canvas.width = els.canvas.height = Math.round(S * dpr);
   wctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 }
-addEventListener("resize", resizeWheel);
+addEventListener("resize", resizeAll);
+
+const SEG_COLORS = {
+  a: ["#7a0a12", "#b3121f", "#e5303a"], b: ["#5e060e", "#8c0f1a", "#c4161f"],
+  gold: ["#b8801a", "#f3c14a", "#fff0a8"], zero: ["#2b0508", "#4a0c12", "#6a1219"],
+};
 
 function drawWheel(time) {
-  const n = prizes.length, seg = (Math.PI * 2) / n, c = S / 2, R = c - 3;
+  const n = prizes.length, seg = TWO_PI / n, c = S / 2, R = c - S * 0.012;
+  const rimIn = R * 0.865, r2 = rimIn - S * 0.006;
   wctx.clearRect(0, 0, S, S);
 
-  // Viền vàng + đèn LED chạy đuổi
-  const ring = wctx.createLinearGradient(0, 0, S, S);
-  ring.addColorStop(0, "#fff0a8"); ring.addColorStop(0.5, "#b8801a"); ring.addColorStop(1, "#ffe08a");
-  wctx.beginPath(); wctx.arc(c, c, R, 0, Math.PI * 2); wctx.fillStyle = ring; wctx.fill();
-  const leds = 28, phase = Math.floor(time / 110);
+  // Viền vàng kim loại
+  let rimFill;
+  if (wctx.createConicGradient) {
+    rimFill = wctx.createConicGradient(time / 5000, c, c);
+    [[0, "#fff3b0"], [0.15, "#c88a1c"], [0.3, "#ffe28a"], [0.5, "#9a6410"], [0.65, "#ffe9a0"], [0.82, "#c88a1c"], [1, "#fff3b0"]].forEach(([o, col]) => rimFill.addColorStop(o, col));
+  } else {
+    rimFill = wctx.createLinearGradient(0, 0, S, S); rimFill.addColorStop(0, "#fff0a8"); rimFill.addColorStop(0.5, "#b8801a"); rimFill.addColorStop(1, "#ffe08a");
+  }
+  wctx.beginPath(); wctx.arc(c, c, R, 0, TWO_PI); wctx.arc(c, c, rimIn, 0, TWO_PI, true); wctx.fillStyle = rimFill; wctx.fill();
+  wctx.beginPath(); wctx.arc(c, c, rimIn, 0, TWO_PI); wctx.strokeStyle = "rgba(70,10,0,.7)"; wctx.lineWidth = 3; wctx.stroke();
+
+  // Đèn LED chạy đuổi
+  const leds = 28, ledR = (R + rimIn) / 2, bulb = S * 0.0125;
+  const phase = ledMode === "spin" ? Math.floor(time / 55) : Math.floor(time / 120);
   for (let i = 0; i < leds; i++) {
-    const a = (i / leds) * Math.PI * 2, x = c + Math.cos(a) * R * 0.955, y = c + Math.sin(a) * R * 0.955;
-    const lit = (i + phase) % 3 === 0;
-    wctx.beginPath(); wctx.arc(x, y, S * 0.012 + (lit ? 1.2 : 0), 0, 7);
-    wctx.fillStyle = lit ? "#fffbe0" : "#a8661a";
-    if (lit) { wctx.shadowColor = "#fff2a0"; wctx.shadowBlur = 12; }
-    wctx.fill(); wctx.shadowBlur = 0;
+    const a = (i / leds) * TWO_PI, x = c + Math.cos(a) * ledR, y = c + Math.sin(a) * ledR;
+    const lit = ledMode === "win" ? (Math.floor(time / 170) + i) % 2 === 0 : (i + phase) % 3 === 0;
+    if (lit) { wctx.fillStyle = "rgba(255,230,140,.28)"; wctx.beginPath(); wctx.arc(x, y, bulb * 2.4, 0, TWO_PI); wctx.fill(); }
+    wctx.beginPath(); wctx.arc(x, y, bulb * (lit ? 1.15 : 0.9), 0, TWO_PI);
+    wctx.fillStyle = lit ? "#fffbe0" : "#8a4f12"; wctx.fill();
   }
 
   // Các ô giải
-  const r2 = R * 0.9;
+  const glints = [];
   for (let i = 0; i < n; i++) {
-    const a0 = rot + i * seg - Math.PI / 2;
+    const a0 = rot + i * seg - Math.PI / 2, v = prizes[i].value;
+    const kind = v === 0 ? "zero" : v >= 100000 ? "gold" : i % 2 ? "b" : "a";
+    const cols = SEG_COLORS[kind];
+    const g = wctx.createRadialGradient(c, c, r2 * 0.1, c, c, r2);
+    g.addColorStop(0, cols[0]); g.addColorStop(0.6, cols[1]); g.addColorStop(1, cols[2]);
     wctx.beginPath(); wctx.moveTo(c, c); wctx.arc(c, c, r2, a0, a0 + seg); wctx.closePath();
-    const zero = prizes[i].value === 0;
-    wctx.fillStyle = zero ? "#5a1a1f" : i % 2 ? "#c4161f" : "#8c0f1a";
-    wctx.fill(); wctx.strokeStyle = "rgba(255,224,138,.7)"; wctx.lineWidth = 1.5; wctx.stroke();
+    wctx.fillStyle = g; wctx.fill(); wctx.strokeStyle = "rgba(255,224,138,.55)"; wctx.lineWidth = 1.2; wctx.stroke();
+    if (kind === "gold") glints.push(a0 + seg / 2, i);
 
-    wctx.save(); wctx.translate(c, c); wctx.rotate(a0 + seg / 2); wctx.textAlign = "right"; wctx.textBaseline = "middle";
-    wctx.fillStyle = "#ffe08a"; wctx.shadowColor = "rgba(0,0,0,.6)"; wctx.shadowBlur = 3;
-    wctx.font = `900 ${Math.max(12, S * (n > 8 ? 0.05 : 0.06))}px "Be Vietnam Pro", sans-serif`;
-    wctx.fillText(shortLabel(prizes[i].value), r2 - S * 0.04, 0);
+    wctx.save(); wctx.translate(c, c); wctx.rotate(a0 + seg / 2); wctx.textBaseline = "middle"; wctx.textAlign = "right";
+    const fs = Math.max(12, S * (n > 8 ? 0.05 : 0.06));
+    if (v === 0) {
+      wctx.font = `900 ${fs * 0.72}px "Be Vietnam Pro", sans-serif`; wctx.fillStyle = "#ffe08a";
+      wctx.fillText("🍀 May mắn", r2 - S * 0.035, 0);
+    } else {
+      wctx.font = `900 ${fs}px "Be Vietnam Pro", sans-serif`;
+      wctx.lineWidth = 3; wctx.strokeStyle = kind === "gold" ? "rgba(255,255,255,.35)" : "rgba(0,0,0,.4)"; wctx.lineJoin = "round";
+      const txt = shortLabel(v); wctx.strokeText(txt, r2 - S * 0.035, 0);
+      wctx.fillStyle = kind === "gold" ? "#7a0a12" : "#ffe08a"; wctx.fillText(txt, r2 - S * 0.035, 0);
+      wctx.textAlign = "center"; wctx.font = `${fs * 0.8}px sans-serif`; wctx.fillText("🧧", r2 * 0.4, 0);
+    }
     wctx.restore();
   }
 
+  // Đinh vàng ở các đường phân ô
+  for (let i = 0; i < n; i++) {
+    const a = rot + i * seg - Math.PI / 2, x = c + Math.cos(a) * (r2 - S * 0.004), y = c + Math.sin(a) * (r2 - S * 0.004);
+    const sg = wctx.createRadialGradient(x - 1.5, y - 1.5, 0.5, x, y, S * 0.014);
+    sg.addColorStop(0, "#fffbe0"); sg.addColorStop(1, "#b8801a");
+    wctx.beginPath(); wctx.arc(x, y, S * 0.013, 0, TWO_PI); wctx.fillStyle = sg; wctx.fill();
+  }
+
+  // Lấp lánh trên ô vàng
+  wctx.fillStyle = "#fff";
+  for (let k = 0; k < glints.length; k += 2) {
+    for (let j = 0; j < 2; j++) {
+      const a = glints[k] + (j ? 0.12 : -0.1), rr = r2 * (j ? 0.78 : 0.58);
+      const tw = Math.pow(Math.max(0, Math.sin(time / 260 + glints[k + 1] * 1.7 + j * 2.4)), 3);
+      if (tw > 0.02) star(wctx, c + Math.cos(a) * rr, c + Math.sin(a) * rr, S * 0.028 * tw);
+    }
+  }
+
   // Tâm vòng
-  const hub = wctx.createRadialGradient(c - 6, c - 6, 2, c, c, S * 0.085);
-  hub.addColorStop(0, "#fff7cf"); hub.addColorStop(1, "#b8801a");
-  wctx.beginPath(); wctx.arc(c, c, S * 0.085, 0, 7); wctx.fillStyle = hub; wctx.fill();
-  wctx.fillStyle = "#8c0f1a"; wctx.font = `900 ${S * 0.04}px "Playfair Display", serif`;
-  wctx.textAlign = "center"; wctx.textBaseline = "middle"; wctx.fillText("LỘC", c, c + 1);
+  const ringG = wctx.createRadialGradient(c - 5, c - 5, 2, c, c, S * 0.115);
+  ringG.addColorStop(0, "#fff3b0"); ringG.addColorStop(0.7, "#c88a1c"); ringG.addColorStop(1, "#7a4a0c");
+  wctx.beginPath(); wctx.arc(c, c, S * 0.115, 0, TWO_PI); wctx.fillStyle = ringG; wctx.fill();
+  const hub = wctx.createRadialGradient(c - 6, c - 8, 2, c, c, S * 0.088);
+  hub.addColorStop(0, "#ff6a5a"); hub.addColorStop(1, "#8c0a12");
+  wctx.beginPath(); wctx.arc(c, c, S * 0.088, 0, TWO_PI); wctx.fillStyle = hub; wctx.fill();
+  wctx.fillStyle = "#ffe08a"; wctx.font = `900 ${S * 0.042}px "Playfair Display", serif`; wctx.textAlign = "center"; wctx.textBaseline = "middle";
+  wctx.fillText("LỘC", c, c + 1);
+  if (!spinning) { // vòng sáng lan tỏa nhắc người chơi bấm quay
+    const t = (time % 2200) / 2200;
+    wctx.beginPath(); wctx.arc(c, c, S * 0.115 + t * S * 0.08, 0, TWO_PI);
+    wctx.strokeStyle = `rgba(255,230,140,${0.7 * (1 - t)})`; wctx.lineWidth = 3; wctx.stroke();
+  }
+
+  // Bóng kính phản chiếu
+  const gl = wctx.createRadialGradient(c - R * 0.35, c - R * 0.45, 0, c - R * 0.2, c - R * 0.3, R * 0.95);
+  gl.addColorStop(0, "rgba(255,255,255,.22)"); gl.addColorStop(0.5, "rgba(255,255,255,.04)"); gl.addColorStop(1, "rgba(255,255,255,0)");
+  wctx.beginPath(); wctx.arc(c, c, r2, 0, TWO_PI); wctx.fillStyle = gl; wctx.fill();
 }
 
-const TWO_PI = Math.PI * 2;
 const indexUnderPointer = () => {
   const seg = TWO_PI / prizes.length;
   return Math.floor((((-rot % TWO_PI) + TWO_PI) % TWO_PI) / seg) % prizes.length;
 };
-let lastIdx = 0;
+let lastIdx = 0, lastTick = 0;
 function frame(time) {
   const idx = indexUnderPointer();
   if (idx !== lastIdx) {
     lastIdx = idx;
-    if (spinning) { Sound.tick(); els.pointer.animate([{ transform: "rotate(0)" }, { transform: "rotate(-24deg)" }, { transform: "rotate(0)" }], { duration: 110 }); }
+    if (spinning) {
+      Sound.tick();
+      if (time - lastTick > 70) buzz(8);
+      lastTick = time;
+      els.pointer.animate([{ transform: "rotate(0)" }, { transform: "rotate(-26deg)" }, { transform: "rotate(0)" }], { duration: 110 });
+    }
   }
   drawWheel(time); drawPetals();
+  if (fxOn) { drawBg(time); ambientFireworks(time); drawFx(); }
   requestAnimationFrame(frame);
 }
 
-function animateTo(index, duration = 6000) {
+function animateTo(index, duration = 6200) {
   return new Promise((resolve) => {
     const seg = TWO_PI / prizes.length;
     const target = -(index + 0.15 + Math.random() * 0.7) * seg;
@@ -230,7 +400,8 @@ function animateTo(index, duration = 6000) {
     const start = rot, t0 = performance.now();
     (function step(now) {
       const p = Math.min(1, (now - t0) / duration);
-      rot = start + delta * (1 - Math.pow(1 - p, 4));
+      const pull = p < 0.06 ? -Math.sin((p / 0.06) * Math.PI) * 0.12 : 0; // lấy đà ngược nhẹ
+      rot = start + delta * (1 - Math.pow(1 - p, 4)) + pull;
       p < 1 ? requestAnimationFrame(step) : resolve();
     })(t0);
   });
@@ -240,19 +411,33 @@ function restOn(value) {
   if (i >= 0) rot = -(i + 0.5) * (TWO_PI / prizes.length);
 }
 
+/* ====================== Đếm ngược Tết ====================== */
+const TET = new Date(2027, 1, 6, 0, 0, 0); // Mùng 1 Tết Đinh Mùi: 06/02/2027
+function tickCountdown() {
+  const box = $("#countdown"), ms = TET - Date.now();
+  if (ms <= 0) {
+    if (ms > -3 * 864e5) { box.hidden = false; box.innerHTML = "🎆 <b>Chúc mừng năm mới Đinh Mùi!</b>"; } else box.hidden = true;
+    return;
+  }
+  const d = Math.floor(ms / 864e5), h = Math.floor((ms % 864e5) / 36e5), m = Math.floor((ms % 36e5) / 6e4), s = Math.floor((ms % 6e4) / 1e3);
+  const p = (x) => String(x).padStart(2, "0");
+  box.hidden = false; box.innerHTML = `⏳ Còn <b>${d}</b> ngày <b>${p(h)}:${p(m)}:${p(s)}</b> nữa là Tết`;
+}
+
 /* ====================== Giao diện theo trạng thái ====================== */
 function setGreeting(html, error = false) {
   els.greeting.innerHTML = html; els.greeting.classList.toggle("error", error);
 }
-const esc = (s) => String(s).replace(/[&<>"']/g, (m) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
+function setSpinLabel(text, busy = false) { els.spin.textContent = text; els.spin.classList.toggle("busy", busy); }
 
 function render() {
-  els.resultCard.hidden = true; els.spin.disabled = true;
-  if (!isConfigured()) return setGreeting("⚙️ Chưa cấu hình Firebase. Hãy dán config vào <b>firebase-config.js</b>.", true);
+  els.resultCard.hidden = true; els.spin.disabled = true; setSpinLabel("🧧 QUAY NGAY");
+  if (!isConfigured()) return setGreeting("⚙️ Chưa cấu hình Firebase. Hãy dán config vào <b style='font:700 1rem Be Vietnam Pro'>firebase-config.js</b>.", true);
   if (!token) return setGreeting("Link không hợp lệ, vui lòng xin link mới từ chủ nhà 🧧", true);
   if (invite === undefined) return setGreeting("Đang tải lì xì của bạn...");
   if (invite === null) return setGreeting("Link không hợp lệ, vui lòng xin link mới từ chủ nhà 🧧", true);
   if (invite.used) {
+    setSpinLabel("ĐÃ QUAY RỒI");
     if (invite.prizeLabel) {
       setGreeting(`Bạn đã quay lì xì rồi, <b>${esc(invite.name)}</b>!`);
       els.resultAmount.textContent = invite.prizeLabel; els.resultCard.hidden = false;
@@ -260,7 +445,7 @@ function render() {
     } else setGreeting("Lượt quay của bạn đang được xử lý. Nếu chờ lâu, hãy báo chủ nhà nhé!", true);
     return;
   }
-  setGreeting(`Chào <b>${esc(invite.name)}</b>! Chúc mừng năm mới 🎊`);
+  setGreeting(`Chào <b>${esc(invite.name)}</b>!<br />Chúc mừng năm mới 🎊`);
   els.spin.disabled = false;
 }
 
@@ -280,7 +465,7 @@ let db, inviteRef, settingsRef;
 
 async function spin() {
   if (spinning || !invite || invite.used) return;
-  spinning = true; els.spin.disabled = true;
+  spinning = true; els.spin.disabled = true; setSpinLabel("ĐANG XỬ LÝ...", true);
   Sound.start();
   const claimId = Math.random().toString(36).slice(2);
   let prize = null;
@@ -292,7 +477,7 @@ async function spin() {
       return { ...cur, used: true, usedAt: Date.now(), claim: claimId };
     });
     if (!claim.committed || claim.snapshot.val()?.claim !== claimId) {
-      spinning = false; return; // đã bị dùng ở nơi khác → listener sẽ cập nhật UI
+      spinning = false; render(); return; // đã bị dùng ở nơi khác → listener sẽ cập nhật UI
     }
 
     // 2) Chọn giải theo tỷ lệ, trừ quỹ nguyên tử; nếu quỹ vừa đổi thì chọn lại.
@@ -319,49 +504,71 @@ async function spin() {
     prizes = prize.list; lastIdx = indexUnderPointer();
     const label = labelOf(prize.value);
     await update(inviteRef, { prize: prize.value, prizeLabel: label, status: "done" });
+    setSpinLabel("ĐANG QUAY...", true); ledMode = "spin"; els.stage.classList.add("spinning");
     await animateTo(prize.i);
-    spinning = false;
+    spinning = false; ledMode = "idle"; els.stage.classList.remove("spinning");
     showResult(prize.value, label);
   } catch (err) {
     console.error(err);
     // chưa chốt giải thì trả lại lượt
     if (!prize) await runTransaction(inviteRef, (cur) => (cur && cur.claim === claimId && !cur.prizeLabel ? { ...cur, used: false, usedAt: null, claim: null } : cur)).catch(() => {});
-    spinning = false;
+    spinning = false; ledMode = "idle"; els.stage.classList.remove("spinning");
     setGreeting("Có lỗi kết nối, vui lòng thử lại!", true);
     setTimeout(render, 2500);
   }
 }
 
-function showResult(value, label) {
-  Sound.win();
+/* ====================== Kết quả: mở phong bao ====================== */
+function countUp(value, label) {
+  if (!value) { els.modalAmount.textContent = label; return; }
+  const t0 = performance.now(), D = 1300;
+  (function f(now) {
+    const p = Math.min(1, (now - t0) / D);
+    els.modalAmount.textContent = p < 1 ? fmt(Math.round(value * (1 - Math.pow(1 - p, 3)))) : label;
+    if (p < 1) requestAnimationFrame(f);
+  })(t0);
+}
+
+function openReveal(value, label, fresh) {
+  els.envelope.classList.remove("open");
   els.modalTitle.textContent = value ? "Chúc mừng bạn nhận được" : "Lộc may mắn đang chờ bạn";
-  els.modalAmount.textContent = label;
-  els.modalWish.textContent = "“" + WISHES[(Math.random() * WISHES.length) | 0] + "”";
+  els.modalAmount.textContent = ""; els.modalWish.textContent = wish();
   els.modalBg.classList.add("open");
-  if (value) fireConfetti();
+  setTimeout(() => { els.envelope.classList.add("open"); if (fresh) Sound.win(); }, 500);
+  setTimeout(() => { countUp(value, label); if (fresh && value) celebrate(value); }, 1250);
+}
+
+function showResult(value, label) {
+  openReveal(value, label, true);
+  ledMode = "win"; setTimeout(() => { if (!spinning) ledMode = "idle"; }, 4000);
   render();
 }
-function fireConfetti() {
+
+function celebrate(value) {
+  const tier = value >= 200000 ? 3 : value >= 50000 ? 2 : 1;
+  buzz([60, 40, 60, 40, 160]);
+  if (fxOn) for (let i = 0; i < 3 + tier * 2; i++) {
+    setTimeout(() => fxFW.launch(rand(W * 0.12, W * 0.88), rand(H * 0.1, H * 0.45), FW_COLORS[(Math.random() * FW_COLORS.length) | 0]), i * 260);
+  }
   if (typeof confetti !== "function") return;
   const colors = ["#ffe08a", "#f5b83d", "#ff4d4d", "#ffffff", "#ffb7c5"];
-  const end = Date.now() + 2200;
-  confetti({ particleCount: 140, spread: 90, origin: { y: 0.6 }, colors });
+  let shapes;
+  try { shapes = [confetti.shapeFromText({ text: "🧧", scalar: 2 }), confetti.shapeFromText({ text: "🌸", scalar: 2 }), "circle", "square"]; } catch (_) { shapes = undefined; }
+  confetti({ particleCount: 90 + tier * 40, spread: 100, origin: { y: 0.6 }, colors, shapes, scalar: 1.6, zIndex: 70 });
+  const end = Date.now() + 1400 + tier * 600;
   (function loop() {
-    confetti({ particleCount: 5, angle: 60, spread: 60, origin: { x: 0, y: 0.7 }, colors });
-    confetti({ particleCount: 5, angle: 120, spread: 60, origin: { x: 1, y: 0.7 }, colors });
+    confetti({ particleCount: 4, angle: 60, spread: 60, origin: { x: 0, y: 0.7 }, colors, shapes, scalar: 1.4, zIndex: 70 });
+    confetti({ particleCount: 4, angle: 120, spread: 60, origin: { x: 1, y: 0.7 }, colors, shapes, scalar: 1.4, zIndex: 70 });
     if (Date.now() < end) requestAnimationFrame(loop);
   })();
 }
 
 /* ====================== Khởi động ====================== */
+function applyFx() { document.body.classList.toggle("nofx", !fxOn); }
+
 function initUI() {
   $("#modalClose").onclick = () => els.modalBg.classList.remove("open");
-  $("#reviewBtn").onclick = () => {
-    els.modalTitle.textContent = "Lộc của bạn";
-    els.modalAmount.textContent = invite?.prizeLabel || "";
-    els.modalWish.textContent = "“" + WISHES[(Math.random() * WISHES.length) | 0] + "”";
-    els.modalBg.classList.add("open"); Sound.start();
-  };
+  $("#reviewBtn").onclick = () => { Sound.start(); openReveal(Number(invite?.prize) || 0, invite?.prizeLabel || "", false); };
   els.spin.onclick = spin;
 
   const speed = $("#petalSpeed");
@@ -370,13 +577,14 @@ function initUI() {
     petalSpeed = parseFloat(speed.value); $("#speedVal").textContent = petalSpeed.toFixed(1) + "x";
     localStorage.setItem("tetPetalSpeed", petalSpeed);
   };
+  const fxT = $("#fxToggle"); fxT.checked = fxOn; applyFx();
+  fxT.onchange = () => { fxOn = fxT.checked; localStorage.setItem("tetFx", fxOn ? "1" : "0"); applyFx(); };
   $("#gearBtn").onclick = () => $("#quickPanel").classList.toggle("open");
   const soundBtn = $("#soundBtn");
   const paint = () => (soundBtn.textContent = Sound.on ? "🔊" : "🔇");
   soundBtn.onclick = () => { Sound.toggle(); paint(); };
   paint();
-  // Trình duyệt chỉ cho phát âm sau khi người dùng chạm lần đầu
-  addEventListener("pointerdown", () => Sound.start(), { once: true });
+  addEventListener("pointerdown", () => Sound.start(), { once: true }); // trình duyệt chỉ cho phát âm sau khi chạm lần đầu
 }
 
 function connect() {
@@ -395,6 +603,6 @@ function connect() {
   }, () => { invite = null; render(); });
 }
 
-initUI(); resizeWheel(); render();
+initUI(); resizeAll(); render(); tickCountdown(); setInterval(tickCountdown, 1000);
 requestAnimationFrame(frame);
 if (isConfigured()) connect();
