@@ -766,3 +766,18 @@ body { font-weight: 500; }
 .env-seal .ic use { }
 .env-seal { background: radial-gradient(circle at 35% 28%, #a8121c, #6b0a12 70%); border-color: #ffe08a; }
 .year-badge .ic { filter: drop-shadow(0 0 4px rgba(255,200,80,.7)); }
+
+/* ===== Dê vàng nổi bật trên phong bao ===== */
+.reveal { padding-top: 195px; }
+.envelope { height: 252px; }
+.envelope.open .env-card, .modal-bg.open .envelope.open .env-card { transform: translateY(-150px) scale(1); }
+.env-seal { background: radial-gradient(circle at 35% 28%, #fffbe0, #ffd75e 45%, #d9971f 78%, #a8700f); border-color: #fff3b0; }
+.env-seal span { font: 800 1.7rem "Noto Serif Display", serif; color: #7a0a12; }
+.env-emblem { top: 81%; width: 96px; margin-left: -48px; display: block; }
+.env-emblem::before, .env-emblem::after { top: 50%; width: 46px; height: 2px; }
+.env-emblem::before { left: -56px; } .env-emblem::after { right: -56px; }
+.env-emblem .medal { position: relative; width: 92px; height: 92px; border-radius: 50%; display: grid; place-items: center;
+  background: radial-gradient(circle at 35% 28%, #b3121f, #5a0710 75%); border: 3px solid #ffe08a;
+  box-shadow: 0 0 0 3px rgba(184, 128, 26, .85), 0 0 0 6px rgba(255, 224, 138, .25), 0 8px 18px rgba(0,0,0,.5), 0 0 30px rgba(255, 200, 80, .6) inset; animation: sealGlow 2.6s ease-in-out infinite; }
+.env-emblem .medal .ic { width: 66px; height: 66px; filter: drop-shadow(0 0 10px rgba(255, 210, 90, .9)) drop-shadow(0 2px 3px rgba(0,0,0,.5)); }
+.env-card .env-goat { width: 190px; height: 190px; margin: -95px 0 0 -95px; opacity: .3; }
