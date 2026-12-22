@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta name="robots" content="noindex,nofollow" />
   <title>Quản trị · Lì Xì Tết 2027</title>
-  <link rel="stylesheet" href="style.css?v=16" />
+  <link rel="stylesheet" href="style.css?v=17" />
 </head>
 <body class="player admin">
   <canvas id="amb"></canvas>
@@ -50,7 +50,7 @@
       </div>
       <div class="row" style="margin-top:10px">
         <label class="hint" style="display:flex;gap:6px;align-items:center;margin:0;white-space:nowrap">🎡 Số lượt <input type="number" id="inviteSpins" min="1" max="20" placeholder="tự động" style="width:92px;min-width:0;flex:none" /></label>
-        <label class="hint" style="display:flex;gap:6px;align-items:center;margin:0;white-space:nowrap">⏰ Hết hạn <input type="datetime-local" id="inviteExp" style="flex:none;min-width:0;padding:8px 10px;border-radius:10px;border:1px solid var(--glass-border);background:rgba(0,0,0,.25);color:#fff;font:inherit;color-scheme:dark" /></label>
+        <label class="hint" style="display:flex;gap:6px;align-items:center;margin:0;white-space:nowrap">⏰ Hết hạn <input type="hidden" id="inviteExp" /></label>
       </div>
       <div class="row" style="margin-top:10px">
         <label class="hint" style="display:flex;gap:6px;align-items:center;margin:0;white-space:nowrap"><input type="checkbox" id="inviteMg" checked style="accent-color:#f5b83d" /> 🎋 Trò mở màn</label>
@@ -113,6 +113,6 @@
 
   <div class="toast" id="toast"></div>
   <script type="module" src="ambient.js?v=1"></script>
-  <script type="module" src="admin.js?v=13"></script>
+  <script type="module" src="admin.js?v=14"></script>
 </body>
 </html>

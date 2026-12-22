@@ -1,4 +1,5 @@
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { initDatePick } from "./datepick.js?v=1";
 import { getDatabase, ref, onValue, set, update, remove } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
 import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import { firebaseConfig, isConfigured } from "./firebase-config.js?v=4";
@@ -90,6 +91,7 @@ function start() {
   onValue(ref(db, "invites"), (snap) => { invites = snap.val() || {}; renderRows(); }, denied);
 
   renderPrizes();
+  initDatePick($("#inviteExp"));
   $("#createBtn").onclick = createInvite;
   $("#inviteName").addEventListener("keydown", (e) => e.key === "Enter" && createInvite());
   $("#copyBtn").onclick = () => copy(lastLink);
