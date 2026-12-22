@@ -95,6 +95,8 @@ function start() {
   initDatePick($("#inviteExp"));
   initBulk({ db, ref, update, linkFor, makeToken, copy, toast, esc, fmtTime });
   $("#createBtn").onclick = createInvite;
+  $("#addPerson").onclick = addPerson;
+  $("#inviteName").addEventListener("input", updSpinHint); $("#inviteSpins").addEventListener("input", updSpinHint);
   $("#inviteName").addEventListener("keydown", (e) => e.key === "Enter" && createInvite());
   $("#copyBtn").onclick = () => copy(lastLink);
   $("#budgetBtn").onclick = setBudget;
@@ -124,8 +126,33 @@ async function copy(text) {
   catch { prompt("Copy link này:", text); }
 }
 
+/* ---------- Nhập tên nhiều người cho một link ---------- */
+function collectNames() {
+  const all = [$("#inviteName").value, ...[...document.querySelectorAll("#extraNames input")].map((i) => i.value)];
+  return all.flatMap((s) => s.split(",")).map((s) => s.trim().slice(0, 30)).filter(Boolean).slice(0, 10);
+}
+function updSpinHint() {
+  const n = collectNames().length, sp = Math.floor(Number($("#inviteSpins").value)) || 0, h = $("#spinHint");
+  const extra = document.querySelectorAll("#extraNames input").length;
+  $("#inviteSpins").placeholder = n > 1 ? String(n) : "tự động";
+  if (!n) return (h.textContent = "");
+  h.textContent = sp && sp < n ? `⚠ ${n} người nhưng chỉ ${sp} lượt: ${n - sp} người sẽ không được quay` : sp > n ? `${n} người, ${sp} lượt (người đầu quay thêm lượt dư)` : `${n} người · ${n} lượt`;
+  h.style.color = sp && sp < n ? "#ffb3a0" : "";
+  if (!extra && n === 1 && !sp) h.textContent = "";
+}
+function addPerson() {
+  const box = $("#extraNames"), count = box.children.length + 2;
+  if (box.children.length >= 9) return toast("Tối đa 10 người mỗi link");
+  const row = document.createElement("div"); row.className = "extra-row";
+  row.innerHTML = `<input type="text" maxlength="30" placeholder="Tên người thứ ${count}" /><button type="button" class="btn-ghost x" title="Bỏ người này">✕</button>`;
+  row.querySelector("button").onclick = () => { row.remove(); [...box.children].forEach((r, i) => (r.querySelector("input").placeholder = "Tên người thứ " + (i + 2))); updSpinHint(); };
+  row.querySelector("input").addEventListener("input", updSpinHint);
+  row.querySelector("input").addEventListener("keydown", (e) => e.key === "Enter" && createInvite());
+  box.appendChild(row); row.querySelector("input").focus(); updSpinHint();
+}
+
 async function createInvite() {
-  const names = $("#inviteName").value.split(",").map((s) => s.trim().slice(0, 30)).filter(Boolean).slice(0, 10);
+  const names = collectNames();
   if (!names.length) return toast("Nhập tên người nhận trước nhé");
   const spins = Math.min(20, Math.max(1, Math.floor(Number($("#inviteSpins").value)) || names.length));
   const expVal = $("#inviteExp").value, expiresAt = expVal ? new Date(expVal).getTime() : 0;
@@ -140,7 +167,7 @@ async function createInvite() {
   });
   lastLink = linkFor(token);
   $("#linkText").textContent = name + (spins > 1 ? ` (${spins} lượt)` : "") + " → " + lastLink;
-  $("#linkBox").classList.add("show"); $("#inviteName").value = ""; $("#inviteWish").value = ""; $("#inviteSpins").value = ""; $("#inviteExp").value = "";
+  $("#linkBox").classList.add("show"); $("#inviteName").value = ""; $("#extraNames").innerHTML = ""; updSpinHint(); $("#inviteWish").value = ""; $("#inviteSpins").value = ""; $("#inviteExp").value = "";
   copy(lastLink);
   } catch (e) {
     console.error(e);

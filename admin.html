@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta name="robots" content="noindex,nofollow" />
   <title>Quản trị · Lì Xì Tết 2027</title>
-  <link rel="stylesheet" href="style.css?v=20" />
+  <link rel="stylesheet" href="style.css?v=21" />
 </head>
 <body class="player admin">
   <canvas id="amb"></canvas>
@@ -45,9 +45,11 @@
     <section class="glass section">
       <h2>🧧 Tạo link quay cho người nhận</h2>
       <div class="row">
-        <input type="text" id="inviteName" placeholder="Tên người nhận. Nhiều bé dùng chung link: Bống, Na, Tí" maxlength="120" />
+        <input type="text" id="inviteName" placeholder="Tên người thứ 1" maxlength="120" />
         <button class="btn" id="createBtn">Tạo link</button>
       </div>
+      <div id="extraNames" class="extra-names"></div>
+      <div class="row" style="margin-top:8px"><button type="button" class="btn-ghost" id="addPerson">➕ Thêm người nhận chung link</button><span class="hint" id="spinHint"></span></div>
       <div class="row" style="margin-top:10px">
         <label class="hint" style="display:flex;gap:6px;align-items:center;margin:0;white-space:nowrap">🎡 Số lượt <input type="number" id="inviteSpins" min="1" max="20" placeholder="tự động" style="width:92px;min-width:0;flex:none" /></label>
         <label class="hint" style="display:flex;gap:6px;align-items:center;margin:0;white-space:nowrap">⏰ Hết hạn <input type="hidden" id="inviteExp" /></label>
@@ -130,6 +132,6 @@
   <div class="toast" id="toast"></div>
   <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
   <script type="module" src="ambient.js?v=1"></script>
-  <script type="module" src="admin.js?v=15"></script>
+  <script type="module" src="admin.js?v=16"></script>
 </body>
 </html>

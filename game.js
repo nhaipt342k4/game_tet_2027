@@ -465,7 +465,7 @@ function normInvite(raw) {
     expiresAt: Number(raw.expiresAt) || 0,
   };
 }
-const whoAt = (i) => invite.players[i] || (invite.spins > 1 ? `Lượt ${i + 1}` : invite.name);
+const whoAt = (i) => invite.players[i] || (invite.players.length === 1 ? (i ? `${invite.players[0]} (lượt ${i + 1})` : invite.players[0]) : invite.spins > 1 ? `Lượt ${i + 1}` : invite.name);
 const isExpired = () => !!invite && invite.expiresAt > 0 && Date.now() > invite.expiresAt;
 const canSpin = () => !!invite && !invite.legacy && invite.spinsLeft > 0 && !invite.pending && !isExpired();
 

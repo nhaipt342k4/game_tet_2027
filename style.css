@@ -682,3 +682,9 @@ body { font-weight: 500; }
 .rl-total span { font-size: .85rem; letter-spacing: .06em; text-transform: uppercase; color: #ffe9b0; }
 .rl-total b { font: 800 1.5rem "Noto Serif Display", serif; color: #fff3b0; text-shadow: 0 0 14px rgba(255, 200, 80, .7); }
 .rl-total.fresh { animation: rlIn .6s cubic-bezier(.34, 1.4, .64, 1) both; animation-delay: calc(var(--i, 0) * .12s + .1s); }
+
+/* ===== nhiều người nhận trong một link ===== */
+.extra-names { display: grid; gap: 8px; margin-top: 8px; }
+.extra-row { display: flex; gap: 8px; animation: rise .35s cubic-bezier(.22, 1, .36, 1) both; }
+.extra-row input { flex: 1; min-width: 0; }
+.extra-row .x { flex: none; padding: 8px 12px; }
