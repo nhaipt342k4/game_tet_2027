@@ -288,23 +288,6 @@ const SEG_COLORS = {
   gold: ["#b8801a", "#f3c14a", "#fff0a8"], fun: ["#0b4d3c", "#14795c", "#26b387"], extra: ["#2d1b69", "#5b34c2", "#8e66ff"], zero: ["#2b0508", "#4a0c12", "#6a1219"],
 };
 
-
-/* --- Hình con dê (Đinh Mùi) vẽ lên canvas: dựng từ SVG, tô màu theo nền ô --- */
-const GOAT_BODY = `<path d="M42 36 C40 20 28 8 10 8 C22 14 28 24 34 40 Z"/><path d="M58 36 C60 20 72 8 90 8 C78 14 72 24 66 40 Z"/><path d="M38 24 C32 18 26 14 20 12 M62 24 C68 18 74 14 80 12" fill="none" stroke="#c98d1d" stroke-width="1.2" opacity=".7"/><path d="M36 50 C22 44 8 48 4 56 C14 62 28 60 38 56 Z"/><path d="M64 50 C78 44 92 48 96 56 C86 62 72 60 62 56 Z"/><path d="M34 36 C34 28 66 28 66 36 C68 52 62 66 57 74 C55 82 45 82 43 74 C38 66 32 52 34 36 Z"/><path d="M44 82 C42 88 46 96 50 98 C54 96 58 88 56 82 C53 85 47 85 44 82 Z"/>`;
-const GOAT_EYES = `<path d="M39 47 C43 44 47 45 48 49 C44 51 41 51 39 47 Z"/><path d="M61 47 C57 44 53 45 52 49 C56 51 59 51 61 47 Z"/><ellipse cx="46" cy="72" rx="2" ry="3"/><ellipse cx="54" cy="72" rx="2" ry="3"/>`;
-function goatImg(fill, eye) {
-  const img = new Image();
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><g fill="${fill}" stroke="${fill}" stroke-width="1" stroke-linejoin="round">${GOAT_BODY}</g><g fill="${eye}">${GOAT_EYES}</g></svg>`
-    .replace(/#c98d1d/g, eye);
-  img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
-  return img;
-}
-const GOAT_GOLD = goatImg("#ffd75e", "#7a0a12"), GOAT_DARK = goatImg("#8c0a12", "#ffd75e");
-function drawGoat(ctx, img, x, y, size, alpha = 1) {
-  if (!img.complete || !img.naturalWidth) return;
-  ctx.save(); ctx.globalAlpha = alpha; ctx.shadowColor = "rgba(0,0,0,.45)"; ctx.shadowBlur = size * 0.12; ctx.drawImage(img, x - size / 2, y - size / 2, size, size); ctx.restore();
-}
-
 function drawWheel(time) {
   const n = prizes.length, seg = TWO_PI / n, c = S / 2, R = c - S * 0.012;
   const rimIn = R * 0.865, r2 = rimIn - S * 0.006;
@@ -354,7 +337,7 @@ function drawWheel(time) {
       wctx.lineWidth = 3; wctx.strokeStyle = kind === "gold" ? "rgba(255,255,255,.35)" : "rgba(0,0,0,.4)"; wctx.lineJoin = "round";
       const txt = shortLabel(v); wctx.strokeText(txt, edge, 0);
       wctx.fillStyle = kind === "gold" ? "#7a0a12" : "#ffe08a"; wctx.fillText(txt, edge, 0);
-      wctx.save(); wctx.translate(r2 * 0.43, 0); wctx.rotate(Math.PI / 2); drawGoat(wctx, kind === "gold" ? GOAT_DARK : GOAT_GOLD, 0, 0, fs * 1.75, 0.92); wctx.restore();
+      wctx.textAlign = "center"; wctx.font = `${fs * 0.8}px sans-serif`; wctx.fillText("🧧", r2 * 0.4, 0);
     } else { // việc vui / quay thêm: tự co chữ cho vừa ô
       const txt = p.type === "extra" ? "✨ Quay thêm" : "🎁 " + p.label, avail = edge - S * 0.15;
       let size = fs * 0.95; wctx.font = `800 ${size}px "Noto Serif Display", serif`;
@@ -390,8 +373,8 @@ function drawWheel(time) {
   const hub = wctx.createRadialGradient(c - 6, c - 8, 2, c, c, S * 0.088);
   hub.addColorStop(0, "#ff6a5a"); hub.addColorStop(1, "#8c0a12");
   wctx.beginPath(); wctx.arc(c, c, S * 0.088, 0, TWO_PI); wctx.fillStyle = hub; wctx.fill();
-  wctx.beginPath(); wctx.arc(c, c, S * 0.088, 0, TWO_PI); wctx.lineWidth = 2; wctx.strokeStyle = "rgba(255,230,140,.8)"; wctx.stroke();
-  drawGoat(wctx, GOAT_GOLD, c, c + S * 0.004, S * 0.135);
+  wctx.fillStyle = "#ffe08a"; wctx.font = `900 ${S * 0.042}px "Noto Serif Display", serif`; wctx.textAlign = "center"; wctx.textBaseline = "middle";
+  wctx.fillText("LỘC", c, c + 1);
   if (!spinning) { // vòng sáng lan tỏa nhắc người chơi bấm quay
     const t = (time % 2200) / 2200;
     wctx.beginPath(); wctx.arc(c, c, S * 0.115 + t * S * 0.08, 0, TWO_PI);

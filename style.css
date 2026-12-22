@@ -781,3 +781,36 @@ body { font-weight: 500; }
   box-shadow: 0 0 0 3px rgba(184, 128, 26, .85), 0 0 0 6px rgba(255, 224, 138, .25), 0 8px 18px rgba(0,0,0,.5), 0 0 30px rgba(255, 200, 80, .6) inset; animation: sealGlow 2.6s ease-in-out infinite; }
 .env-emblem .medal .ic { width: 66px; height: 66px; filter: drop-shadow(0 0 10px rgba(255, 210, 90, .9)) drop-shadow(0 2px 3px rgba(0,0,0,.5)); }
 .env-card .env-goat { width: 190px; height: 190px; margin: -95px 0 0 -95px; opacity: .3; }
+
+/* =====================================================================
+   LÌ XÌ DỌC TRUYỀN THỐNG — Dê vàng Đinh Mùi 2027 (ghi đè bản ngang)
+   ===================================================================== */
+.reveal { padding-top: 190px; }
+.modal-bg .envelope { width: 230px; height: 360px; margin: 0 auto; }
+.modal-bg .env-back { border-radius: 14px; background: linear-gradient(180deg, #3a0409, #2a0307); border: 2px solid #f5b83d; }
+.modal-bg .env-front { border-radius: 14px; clip-path: polygon(0 15%, 50% 30%, 100% 15%, 100% 100%, 0 100%); overflow: hidden;
+  background:
+    radial-gradient(circle at 50% 56%, rgba(255, 200, 90, .22), transparent 55%),
+    repeating-linear-gradient(135deg, rgba(255, 214, 110, .06) 0 2px, transparent 2px 14px),
+    linear-gradient(175deg, #e3303a, #b3121f 45%, #8c0c16); }
+.modal-bg .env-flap { height: 30%; border-radius: 14px 14px 0 0;
+  background: radial-gradient(circle at 50% 0, rgba(255, 220, 130, .4), transparent 60%), linear-gradient(180deg, #f0404a, #b3121f); }
+.modal-bg .env-seal { top: 30%; width: 54px; height: 54px; margin: -27px 0 0 -27px; }
+.env-art { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 3; pointer-events: none; filter: drop-shadow(0 1px 2px rgba(0, 0, 0, .35)); }
+.env-art .goat-big { filter: drop-shadow(0 0 8px rgba(255, 210, 90, .9)); }
+.art-t1 { font: 400 34px "Great Vibes", cursive; fill: #ffe08a; }
+.art-t2 { font: 700 12.5px "Noto Serif Display", serif; letter-spacing: .35em; fill: #ffd98a; }
+.modal-bg .env-card { left: 6%; right: 6%; bottom: 10px; height: 232px; padding: 22px 10px 0; }
+.modal-bg .env-card .env-goat { width: 160px; height: 160px; margin: -80px 0 0 -80px; opacity: .2; }
+.modal-bg .env-card .amount { font-size: 2.4rem; }
+.modal-bg .env-card .amount.txt { font-size: 1.35rem; }
+.modal-bg .env-card .sub { font-size: .72rem; }
+.modal-bg .envelope.open .env-card, .modal-bg.open .envelope.open .env-card { transform: translateY(-215px) scale(1); }
+.reveal .wish { margin-top: 26px; }
+@media (max-height: 800px) { .reveal { zoom: .86; } }
+@media (max-height: 700px) { .reveal { zoom: .74; } }
+
+.modal-bg .env-card .t { font-size: .68rem; letter-spacing: .05em; white-space: nowrap; }
+.modal-bg .env-card .sub { white-space: nowrap; font-size: .68rem; }
+.modal-bg .envelope.open .env-card, .modal-bg.open .envelope.open .env-card { transform: translateY(-262px) scale(1); }
+.reveal { padding-top: 215px; }
