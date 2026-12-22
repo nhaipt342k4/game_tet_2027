@@ -93,7 +93,7 @@ async function createInvite() {
   if (!name) return toast("Nhập tên người nhận trước nhé");
   const wish = $("#inviteWish").value.trim().slice(0, 200);
   const token = makeToken();
-  await set(ref(db, "invites/" + token), { name, used: false, prize: 0, prizeLabel: "", usedAt: null, createdAt: Date.now(), ...(wish ? { wish } : {}) });
+  await set(ref(db, "invites/" + token), { name, used: false, prize: 0, prizeLabel: "", usedAt: null, createdAt: Date.now(), ...(wish ? { wish } : {}), ...($("#inviteMg").checked ? {} : { minigames: false }) });
   lastLink = linkFor(token);
   $("#linkText").textContent = name + " → " + lastLink;
   $("#linkBox").classList.add("show"); $("#inviteName").value = ""; $("#inviteWish").value = "";
@@ -154,7 +154,7 @@ function renderRows() {
     const status = !it.used ? ["new", "Chưa quay"] : it.prizeLabel ? ["used", "Đã quay"] : ["pending", "Đang xử lý"];
     const tr = document.createElement("tr");
     tr.innerHTML = `<td>${esc(it.name)}${it.wish ? ` <span title="${esc(it.wish)}">💌</span>` : ""}</td>
-      <td>${it.prizeLabel ? esc(it.prizeLabel) : "–"}</td>
+      <td>${it.prizeLabel ? esc(it.prizeLabel) : "–"}${it.fortune || it.luck ? ` <span title="Quẻ ${esc(it.fortune || "–")} · may mắn ${Number(it.luck) || 0}">🎋</span>` : ""}</td>
       <td>${it.usedAt ? new Date(it.usedAt).toLocaleString("vi-VN") : "–"}</td>
       <td><span class="badge ${status[0]}">${status[1]}</span></td>
       <td style="white-space:nowrap"></td>`;

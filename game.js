@@ -117,6 +117,11 @@ const Sound = (() => {
       const s = ctx.createBufferSource(), g = ctx.createGain(); s.buffer = buf; g.gain.value = 0.22;
       s.connect(g); g.connect(master); s.start(t);
     },
+    coin() {
+      if (!on) return; ensure();
+      const t = ctx.currentTime;
+      tone(1568, t, 0.12, { type: "sine", gain: 0.18 }); tone(2093, t + 0.06, 0.18, { type: "sine", gain: 0.16 });
+    },
     win() {
       if (!on) return; ensure();
       const t = ctx.currentTime;
@@ -431,7 +436,7 @@ function setGreeting(html, error = false) {
 function setSpinLabel(text, busy = false) { els.spin.textContent = text; els.spin.classList.toggle("busy", busy); }
 
 function render() {
-  els.resultCard.hidden = true; els.spin.disabled = true; setSpinLabel("🧧 QUAY NGAY");
+  els.resultCard.hidden = true; els.spin.disabled = true; setSpinLabel("🧧 QUAY NGAY"); $("#luckBadge").hidden = true;
   if (!isConfigured()) return setGreeting("⚙️ Chưa cấu hình Firebase. Hãy dán config vào <b style='font:700 1rem Be Vietnam Pro'>firebase-config.js</b>.", true);
   if (!token) return setGreeting("Link không hợp lệ, vui lòng xin link mới từ chủ nhà 🧧", true);
   if (invite === undefined) return setGreeting("Đang tải lì xì của bạn...");
@@ -446,12 +451,15 @@ function render() {
     return;
   }
   setGreeting(`Chào <b>${esc(invite.name)}</b>!<br />Chúc mừng năm mới 🎊`);
+  loadMg(); setSpinLabel(needMg() ? "🎋 BẮT ĐẦU HỘI XUÂN" : "🧧 QUAY NGAY"); updateBadge();
   els.spin.disabled = false;
 }
 
 /* ====================== Chọn giải & giao dịch ====================== */
-function pickPrize(list, remaining) {
-  const eligible = list.map((p, i) => ({ ...p, i })).filter((p) => p.value <= remaining && p.weight > 0);
+function pickPrize(list, remaining, luck = 0) {
+  // may mắn (0–3) chỉ nghiêng nhẹ tỷ lệ: ô ≥ 50K tăng tối đa x1.75, ô "may mắn" giảm tối đa 90%
+  const adj = (p) => (p.value === 0 ? Math.max(0.1, 1 - 0.3 * luck) : p.value >= 50000 ? 1 + 0.25 * luck : 1);
+  const eligible = list.map((p, i) => ({ ...p, i, weight: p.weight * adj(p) })).filter((p) => p.value <= remaining && p.weight > 0);
   if (eligible.length) {
     let r = Math.random() * eligible.reduce((a, p) => a + p.weight, 0);
     for (const p of eligible) if ((r -= p.weight) < 0) return p;
@@ -464,7 +472,7 @@ function pickPrize(list, remaining) {
 let db, inviteRef, settingsRef;
 
 async function spin() {
-  if (spinning || !invite || invite.used) return;
+  if (spinning || !invite || invite.used || needMg()) return;
   spinning = true; els.spin.disabled = true; setSpinLabel("ĐANG XỬ LÝ...", true);
   Sound.start();
   const claimId = Math.random().toString(36).slice(2);
@@ -474,7 +482,7 @@ async function spin() {
     const claim = await runTransaction(inviteRef, (cur) => {
       if (cur === null) return cur;
       if (cur.used) return; // abort
-      return { ...cur, used: true, usedAt: Date.now(), claim: claimId };
+      return { ...cur, used: true, usedAt: Date.now(), claim: claimId, luck: mg.luck || 0, fortune: mg.title || null };
     });
     if (!claim.committed || claim.snapshot.val()?.claim !== claimId) {
       spinning = false; render(); return; // đã bị dùng ở nơi khác → listener sẽ cập nhật UI
@@ -485,7 +493,7 @@ async function spin() {
       const s = (await get(settingsRef)).val() || {};
       const list = normalizePrizes(s.prizes);
       const remaining = Number(s.remainingBudget) || 0;
-      const pick = pickPrize(list, remaining);
+      const pick = pickPrize(list, remaining, mg.luck || 0);
       if (pick.value === 0) { prize = { ...pick, list }; break; }
       const tx = await runTransaction(ref(db, "settings/remainingBudget"), (cur) => {
         if (cur === null) return cur;
@@ -655,13 +663,188 @@ async function shareResult() {
   } catch (e) { console.error(e); toast("Không tạo được ảnh, thử lại nhé"); }
 }
 
+/* ====================== Trò chơi mở màn: lắc cây mai → xin xăm ====================== */
+const FORTUNES = [
+  { tier: "Đại cát", luck: 1, text: "Xuân sang gặp quý nhân, tiền vào như nước, việc gì cũng thuận!" },
+  { tier: "Đại cát", luck: 1, text: "Hoa mai nở rộ đúng giờ Tý, năm nay phát tài phát lộc!" },
+  { tier: "Thượng cát", luck: 0, text: "Thần Tài gõ cửa, nhớ đừng ngủ quên không ra mở nhé!" },
+  { tier: "Thượng cát", luck: 0, text: "Năm nay ăn đâu no đó, đi đâu cũng có người mời cơm." },
+  { tier: "Thượng cát", luck: 0, text: "Quý nhân phù trợ, học hành thi cử đều đỗ cao." },
+  { tier: "Thượng cát", luck: 0, text: "Gặp hạn thì có người đỡ, gặp lộc thì có người chia." },
+  { tier: "Trung cát", luck: 0, text: "Chăm chỉ thêm một chút, lộc lá sẽ đến nhiều hơn mong đợi." },
+  { tier: "Trung cát", luck: 0, text: "Cười nhiều thì giàu, buồn ít thì sống thọ." },
+  { tier: "Trung cát", luck: 0, text: "Đi chậm mà chắc, năm nay chuyện gì cũng êm." },
+  { tier: "Tiểu cát", luck: 0, text: "Lộc nhỏ mà vui, của ít lòng nhiều, quý hồ tình cảm." },
+  { tier: "Tiểu cát", luck: 0, text: "Đầu năm có lộc, cuối năm có phước, cứ vui là được." },
+  { tier: "Tiểu cát", luck: 0, text: "Ăn Tết thật no, ví tiền sẽ tự biết đường phình ra." },
+];
+const TIER_P = [["Đại cát", 0.15], ["Thượng cát", 0.3], ["Trung cát", 0.3], ["Tiểu cát", 0.25]];
+function drawFortune() {
+  let r = Math.random(), tier = "Tiểu cát";
+  for (const [t, p] of TIER_P) { if ((r -= p) < 0) { tier = t; break; } }
+  const pool = FORTUNES.filter((f) => f.tier === tier);
+  return { ...pool[(Math.random() * pool.length) | 0], no: 1 + ((Math.random() * 60) | 0) };
+}
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const starStr = (n, max) => "★".repeat(n) + "☆".repeat(max - n);
+
+let mg = { done: false, luck: 0 }, mgFor = null;
+const mgKey = () => "tetMg:" + token;
+const needMg = () => !!invite && !invite.used && invite.minigames !== false && !mg.done;
+function loadMg() {
+  if (mgFor === token) return; mgFor = token;
+  try { mg = JSON.parse(localStorage.getItem(mgKey())) || { done: false, luck: 0 }; } catch (_) { mg = { done: false, luck: 0 }; }
+}
+const mgBg = $("#mgBg"), mgBox = $("#mgBox");
+
+function updateBadge() {
+  const b = $("#luckBadge");
+  const show = mg.done && invite && !invite.used && (mg.luck || mg.title);
+  b.hidden = !show;
+  if (show) b.innerHTML = `🍀 May mắn <b>${"✨".repeat(mg.luck) || "–"}</b>${mg.title ? ` · Quẻ <b>${mg.title}</b>` : ""}`;
+}
+
+/* --- cảm biến lắc điện thoại --- */
+let motionHandler = null;
+async function enableMotion(cb) {
+  try {
+    if (typeof DeviceMotionEvent !== "undefined" && typeof DeviceMotionEvent.requestPermission === "function") {
+      if ((await DeviceMotionEvent.requestPermission()) !== "granted") return;
+    }
+    let last = null, lastT = 0;
+    motionHandler = (e) => {
+      const a = e.accelerationIncludingGravity; if (!a) return;
+      const now = performance.now(), cur = { x: a.x || 0, y: a.y || 0, z: a.z || 0 };
+      if (last && Math.abs(cur.x - last.x) + Math.abs(cur.y - last.y) + Math.abs(cur.z - last.z) > 25 && now - lastT > 150) { lastT = now; cb(); }
+      last = cur;
+    };
+    addEventListener("devicemotion", motionHandler);
+  } catch (_) { /* không hỗ trợ → dùng chạm */ }
+}
+function disableMotion() { if (motionHandler) { removeEventListener("devicemotion", motionHandler); motionHandler = null; } }
+
+const TREE_SVG = `<svg viewBox="0 0 260 250" class="tree-svg" aria-hidden="true">
+  <ellipse cx="130" cy="244" rx="70" ry="7" fill="rgba(0,0,0,.35)" />
+  <g stroke="#5a2a10" fill="none" stroke-linecap="round">
+    <path d="M122 246 C124 196 128 164 130 124" stroke-width="15" />
+    <path d="M128 156 C100 146 80 124 58 92" stroke-width="8" /><path d="M130 140 C160 124 186 108 208 76" stroke-width="8" />
+    <path d="M130 128 C128 98 131 72 128 42" stroke-width="7" /><path d="M126 120 C108 108 100 90 96 68" stroke-width="5" />
+    <path d="M132 112 C150 100 160 84 164 66" stroke-width="5" />
+  </g>
+  <use href="#mai" x="30" y="66" width="44" height="44" /><use href="#mai" x="68" y="96" width="38" height="38" />
+  <use href="#mai" x="18" y="104" width="32" height="32" /><use href="#mai" x="192" y="52" width="44" height="44" />
+  <use href="#mai" x="168" y="86" width="38" height="38" /><use href="#mai" x="206" y="92" width="32" height="32" />
+  <use href="#mai" x="104" y="8" width="42" height="42" /><use href="#mai" x="134" y="36" width="36" height="36" />
+  <use href="#mai" x="80" y="42" width="34" height="34" /><use href="#mai" x="150" y="56" width="38" height="38" />
+  <use href="#mai" x="46" y="44" width="30" height="30" /><use href="#mai" x="178" y="24" width="32" height="32" />
+  <use href="#mai" x="96" y="112" width="30" height="30" /><use href="#mai" x="150" y="108" width="30" height="30" />
+  <use href="#bud" x="58" y="74" width="14" height="14" /><use href="#bud" x="220" y="70" width="14" height="14" /><use href="#bud" x="126" y="4" width="14" height="14" />
+</svg>`;
+
+function openMg() { Sound.start(); mgBg.classList.add("open"); mgStep1(); }
+function closeMg() { disableMotion(); mgBg.classList.remove("open"); }
+function skipMg() { finishMg(0, null); }
+
+function mgStep1() {
+  mgBox.innerHTML = `
+    <div class="mg-kicker">Bước 1 / 2</div>
+    <h2 class="gold-text mg-title">Lắc cây mai 🌸</h2>
+    <p class="mg-desc" id="mgDesc">Bấm <b>Bắt đầu</b>, rồi chạm thật nhanh vào cây (hoặc lắc điện thoại) để rụng thật nhiều lộc!</p>
+    <div class="mg-tree" id="mgTree">${TREE_SVG}</div>
+    <div class="mg-meter"><i id="mgFill"></i><span id="mgCount">0</span></div>
+    <div class="mg-time" id="mgTime">6.0s</div>
+    <button class="btn mg-btn" id="mgStart">🌸 Bắt đầu</button>
+    <button class="btn-ghost mg-skip" id="mgSkip">Bỏ qua</button>`;
+  const tree = $("#mgTree"), svg = tree.querySelector("svg"), fill = $("#mgFill"), cnt = $("#mgCount"), time = $("#mgTime"), btn = $("#mgStart");
+  const DUR = 6000, ICONS = ["🌸", "🌼", "🪙", "🧧", "🌸"];
+  let count = 0, running = false;
+  $("#mgSkip").onclick = skipMg;
+
+  function hit() {
+    if (!running) return;
+    count++; cnt.textContent = count; fill.style.width = Math.min(100, (count / 28) * 100) + "%";
+    svg.animate([{ transform: "rotate(0)" }, { transform: `rotate(${count % 2 ? -3.5 : 3.5}deg)` }, { transform: "rotate(0)" }], { duration: 130 });
+    Sound.coin(); buzz(10);
+    if (tree.querySelectorAll(".drop").length < 60) for (let i = 0; i < 2; i++) {
+      const d = document.createElement("span"); d.className = "drop"; d.textContent = ICONS[(Math.random() * ICONS.length) | 0];
+      d.style.cssText = `left:${rand(15, 85)}%;--dx:${rand(-50, 50)}px;--dy:${rand(180, 260)}px`;
+      d.addEventListener("animationend", () => d.remove()); tree.appendChild(d);
+    }
+  }
+  tree.addEventListener("pointerdown", (e) => { e.preventDefault(); hit(); });
+
+  btn.onclick = async () => {
+    btn.disabled = true; await enableMotion(hit);
+    $("#mgDesc").textContent = "Nhanh tay lên! Chạm liên tục vào cây mai!";
+    running = true; btn.textContent = "Chạm chạm chạm!";
+    const t0 = performance.now();
+    (function tick(now) {
+      const left = Math.max(0, DUR - (now - t0)); time.textContent = (left / 1000).toFixed(1) + "s";
+      if (running && left > 0) requestAnimationFrame(tick);
+    })(t0);
+    await sleep(DUR); running = false; disableMotion(); time.textContent = "Hết giờ!";
+    const st = count >= 24 ? 2 : count >= 12 ? 1 : 0;
+    $("#mgDesc").innerHTML = `<b class="mg-stars">${starStr(st, 2)}</b><br />` + ["Hơi ít lộc, nhưng còn xăm may mắn nữa!", "Lộc rơi khá nhiều! Cộng 1 ✨ may mắn", "Mai nở rộ cả cây! Cộng 2 ✨ may mắn"][st];
+    if (st) { fxOn && fxFW.launch(rand(W * 0.2, W * 0.8), rand(H * 0.15, H * 0.4), "#ffd75e"); Sound.win(); }
+    btn.disabled = false; btn.textContent = "Tiếp tục: Xin xăm 🎋"; btn.onclick = () => mgStep2(st);
+  };
+}
+
+function mgStep2(shakeStars) {
+  mgBox.innerHTML = `
+    <div class="mg-kicker">Bước 2 / 2</div>
+    <h2 class="gold-text mg-title">Xin xăm đầu năm 🎋</h2>
+    <p class="mg-desc" id="mgDesc">Lắc ống xăm 3 lần (chạm nút hoặc lắc điện thoại) để xin một quẻ may mắn.</p>
+    <div class="tube-wrap" id="tubeWrap">
+      <div class="tube" id="tube">
+        <i class="stk s1"></i><i class="stk s2"></i><i class="stk s3 pick"></i><i class="stk s4"></i><i class="stk s5"></i>
+        <div class="tube-body"><span>求<br>簽</span></div>
+      </div>
+    </div>
+    <div class="dots" id="dots"><i></i><i></i><i></i></div>
+    <div id="fortuneBox"></div>
+    <button class="btn mg-btn" id="mgShake">🎋 Lắc ống xăm</button>
+    <button class="btn-ghost mg-skip" id="mgSkip">Bỏ qua</button>`;
+  const tube = $("#tube"), dots = [...$("#dots").children], btn = $("#mgShake");
+  $("#mgSkip").onclick = () => finishMg(shakeStars, null);
+  let n = 0, busy = false;
+
+  async function shake() {
+    if (busy || n >= 3) return;
+    n++; dots[n - 1].classList.add("on"); buzz(25);
+    tube.animate([{ transform: "rotate(0)" }, { transform: "rotate(-16deg)" }, { transform: "rotate(14deg)" }, { transform: "rotate(-10deg)" }, { transform: "rotate(0)" }], { duration: 480 });
+    for (let i = 0; i < 4; i++) setTimeout(Sound.tick, i * 90);
+    if (n < 3) return;
+    busy = true; disableMotion(); btn.disabled = true;
+    await sleep(600); tube.classList.add("out"); Sound.coin(); await sleep(1000);
+    const f = drawFortune(), luck = Math.min(3, shakeStars + f.luck);
+    $("#tubeWrap").style.display = "none"; $("#dots").style.display = "none";
+    $("#mgDesc").textContent = "Quẻ của bạn đây!";
+    $("#fortuneBox").innerHTML = `<div class="fortune tier-${f.luck ? "top" : "norm"}">
+      <div class="f-no">Quẻ số ${f.no}</div><div class="f-tier gold-text">${f.tier}</div><p>${f.text}</p></div>
+      <div class="f-luck">Tổng may mắn: <b>${"✨".repeat(luck) || "–"}</b></div>`;
+    Sound.win(); buzz([40, 30, 40]);
+    if (fxOn) fxFW.launch(rand(W * 0.2, W * 0.8), rand(H * 0.15, H * 0.4), "#ff9ec0");
+    btn.disabled = false; btn.textContent = "🧧 Đi quay thôi!"; btn.onclick = () => finishMg(shakeStars, f);
+  }
+  btn.onclick = shake; tube.onclick = shake;
+  enableMotion(shake);
+}
+
+function finishMg(shakeStars, f) {
+  mg = { done: true, shake: shakeStars, luck: Math.min(3, shakeStars + (f ? f.luck : 0)), title: f ? f.tier : null };
+  localStorage.setItem(mgKey(), JSON.stringify(mg));
+  closeMg(); render();
+  toast(mg.luck ? `Nhận ${"✨".repeat(mg.luck)} may mắn! Quay thôi 🧧` : "Quay thôi nào 🧧");
+}
+
 /* ====================== Khởi động ====================== */
 function applyFx() { document.body.classList.toggle("nofx", !fxOn); }
 
 function initUI() {
   $("#modalClose").onclick = () => els.modalBg.classList.remove("open");
   $("#reviewBtn").onclick = () => { Sound.start(); openReveal(Number(invite?.prize) || 0, invite?.prizeLabel || "", false); };
-  els.spin.onclick = spin;
+  els.spin.onclick = () => (needMg() ? openMg() : spin());
   $("#shareBtn").onclick = shareResult; $("#shareBtn2").onclick = shareResult;
 
   const speed = $("#petalSpeed");

@@ -286,3 +286,49 @@ th { color: var(--gold-300); font-weight: 500; font-size: 0.78rem; text-transfor
 @media (prefers-reduced-motion: reduce) {
   .lantern, .branch, .stage .rays, .glare, .spin-btn::after { animation: none; }
 }
+
+/* =====================================================================
+   TRÒ CHƠI MỞ MÀN: lắc cây mai + xin xăm
+   ===================================================================== */
+.luck-badge { display: inline-block; margin-top: 16px; padding: 7px 16px; font-size: 0.88rem; border-radius: 999px; }
+.luck-badge b { color: var(--gold-300); }
+.mg-bg { position: fixed; inset: 0; z-index: 55; display: none; place-items: center; padding: 14px; overflow-y: auto; background: radial-gradient(circle, rgba(90, 8, 14, 0.9), rgba(20, 0, 2, 0.96)); backdrop-filter: blur(5px); }
+.mg-bg.open { display: grid; animation: fadeIn 0.3s both; }
+.mg { width: min(94vw, 400px); padding: 22px 18px 18px; text-align: center; background: rgba(60, 4, 8, 0.7); animation: envIn 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) both; }
+.mg-kicker { font-size: 0.75rem; letter-spacing: 0.16em; text-transform: uppercase; color: var(--gold-300); }
+.mg-title { font-size: 1.9rem; margin: 4px 0 6px; }
+.mg-desc { min-height: 3.1em; line-height: 1.5; font-size: 0.95rem; }
+.mg-stars { color: var(--gold-300); font-size: 1.6rem; letter-spacing: 0.15em; }
+.mg-btn { margin-top: 12px; padding: 13px 26px; font-size: 1rem; border-radius: 999px; }
+.mg-skip { display: block; margin: 12px auto 0; font-size: 0.8rem; padding: 5px 14px; opacity: 0.75; }
+
+.mg-tree { position: relative; width: min(70vw, 270px); margin: 6px auto 0; cursor: pointer; user-select: none; -webkit-user-select: none; touch-action: manipulation; }
+.tree-svg { width: 100%; display: block; transform-origin: 50% 100%; overflow: visible; pointer-events: none; }
+.drop { position: absolute; top: 18%; font-size: 1.3rem; pointer-events: none; animation: dropFall 1.1s ease-in forwards; }
+@keyframes dropFall { to { transform: translate(var(--dx), var(--dy)) rotate(420deg); opacity: 0; } }
+.mg-meter { position: relative; height: 18px; margin: 12px auto 0; width: 80%; border-radius: 999px; background: rgba(0, 0, 0, 0.35); border: 1px solid var(--glass-border); overflow: hidden; }
+.mg-meter i { position: absolute; inset: 0 auto 0 0; width: 0; background: linear-gradient(90deg, #f5b83d, #fff3b0); transition: width 0.1s; }
+.mg-meter span { position: absolute; inset: 0; display: grid; place-items: center; font-size: 0.72rem; font-weight: 700; color: #5a0a10; mix-blend-mode: normal; text-shadow: 0 0 3px rgba(255, 255, 255, 0.8); }
+.mg-time { margin-top: 6px; font: 900 1.3rem "Playfair Display", serif; color: var(--gold-300); font-variant-numeric: tabular-nums; }
+
+.tube-wrap { height: 190px; display: grid; place-items: end center; margin-top: 8px; }
+.tube { position: relative; width: 104px; height: 170px; cursor: pointer; transform-origin: 50% 100%; }
+.tube-body {
+  position: absolute; left: 0; right: 0; bottom: 0; height: 110px; z-index: 2; border-radius: 10px 10px 18px 18px; display: grid; place-items: center;
+  background: repeating-linear-gradient(90deg, #c4161f 0 14px, #a30f1a 14px 16px); border: 2px solid #f5b83d; box-shadow: 0 10px 20px rgba(0, 0, 0, 0.5);
+}
+.tube-body span { font: 900 1.3rem/1.15 "Playfair Display", serif; color: var(--gold-300); text-shadow: 0 2px 3px rgba(0, 0, 0, 0.5); }
+.stk { position: absolute; bottom: 90px; width: 11px; height: 92px; z-index: 1; border-radius: 3px; background: linear-gradient(90deg, #e6c27a, #b68a3c); border-top: 12px solid #c4161f; transition: transform 0.9s cubic-bezier(0.34, 1.2, 0.64, 1); }
+.s1 { left: 18px; transform: rotate(-9deg); } .s2 { left: 34px; transform: rotate(-4deg); } .s3 { left: 50px; } .s4 { left: 66px; transform: rotate(5deg); } .s5 { left: 82px; transform: rotate(10deg); }
+.tube.out .stk.pick { transform: translateY(-62px) rotate(-3deg) scale(1.08); z-index: 3; }
+.dots { display: flex; gap: 10px; justify-content: center; margin-top: 12px; }
+.dots i { width: 14px; height: 14px; border-radius: 50%; border: 2px solid var(--gold-500); transition: background 0.2s, transform 0.2s; }
+.dots i.on { background: var(--gold-300); transform: scale(1.2); box-shadow: 0 0 10px var(--gold-300); }
+.fortune { position: relative; margin: 10px auto 0; padding: 16px 16px 14px; width: 86%; border-radius: 14px; color: #6b0a12; animation: envIn 0.7s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+  background: linear-gradient(160deg, #fff6d0, #ffe08a 65%, #f5b83d); border: 3px solid #c4161f; box-shadow: 0 10px 26px rgba(0, 0, 0, 0.5); }
+.fortune.tier-top { box-shadow: 0 0 30px rgba(255, 210, 90, 0.8), 0 10px 26px rgba(0, 0, 0, 0.5); }
+.fortune .f-no { font-size: 0.78rem; font-weight: 700; letter-spacing: 0.1em; }
+.fortune .f-tier { font-size: 2.1rem; filter: none; background: linear-gradient(100deg, #a30f1a, #e5303a, #a30f1a); -webkit-background-clip: text; background-clip: text; }
+.fortune p { font-size: 0.95rem; line-height: 1.5; font-weight: 500; }
+.f-luck { margin-top: 10px; font-size: 0.95rem; }
+.f-luck b { color: var(--gold-300); font-size: 1.2rem; }
