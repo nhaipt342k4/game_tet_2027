@@ -128,6 +128,8 @@ async function createInvite() {
   if (expVal && !(expiresAt > Date.now())) return toast("Hạn sử dụng phải ở tương lai");
   const wish = $("#inviteWish").value.trim().slice(0, 200);
   const token = makeToken(), name = names.join(", ");
+  const btn = $("#createBtn"); btn.disabled = true;
+  try {
   await set(ref(db, "invites/" + token), {
     name, players: names, spins, createdAt: Date.now(), play: { spinsLeft: spins },
     ...(wish ? { wish } : {}), ...($("#inviteMg").checked ? {} : { minigames: false }), ...(expiresAt ? { expiresAt } : {}),
@@ -136,6 +138,10 @@ async function createInvite() {
   $("#linkText").textContent = name + (spins > 1 ? ` (${spins} lượt)` : "") + " → " + lastLink;
   $("#linkBox").classList.add("show"); $("#inviteName").value = ""; $("#inviteWish").value = ""; $("#inviteSpins").value = ""; $("#inviteExp").value = "";
   copy(lastLink);
+  } catch (e) {
+    console.error(e);
+    alert("Không tạo được link.\nLỗi: " + (e && (e.code || e.message) || e) + "\n\nNếu là PERMISSION_DENIED: hãy đăng nhập lại và kiểm tra Rules đã Publish đúng file database.rules.json.");
+  } finally { btn.disabled = false; }
 }
 
 async function setBudget() {
