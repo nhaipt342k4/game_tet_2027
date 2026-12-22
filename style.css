@@ -1,4 +1,4 @@
-@import url("https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Nunito:wght@400;500;600;700;800;900&family=Pacifico&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Great+Vibes&family=Noto+Serif+Display:wght@500;600;700;800&family=Lora:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&display=swap");
 
 :root {
   --red-900: #3a0308;
@@ -15,7 +15,7 @@
 html, body { min-height: 100%; overflow-x: hidden; }
 
 body {
-  font-family: "Nunito", system-ui, sans-serif;
+  font-family: "Lora", system-ui, sans-serif;
   color: #fff4d6;
   background: radial-gradient(ellipse at 50% 18%, #b3141f 0%, #7a0b14 45%, #2f0206 100%) fixed;
   -webkit-tap-highlight-color: transparent;
@@ -23,7 +23,7 @@ body {
 
 /* ---------- Chữ vàng kim shimmer ---------- */
 .gold-text {
-  font-family: "Baloo 2", serif;
+  font-family: "Noto Serif Display", serif;
   font-weight: 800;
   background: linear-gradient(100deg, #b8801a 10%, #ffe08a 30%, #fff7cf 45%, #f5b83d 60%, #b8801a 90%);
   background-size: 250% 100%;
@@ -47,11 +47,11 @@ h1.title { font-size: clamp(1.9rem, 7vw, 2.8rem); line-height: 1.15; margin-top:
 }
 .btn-ghost {
   background: transparent; color: var(--gold-300); border: 1px solid var(--glass-border);
-  padding: 8px 18px; border-radius: 999px; cursor: pointer; font: 500 0.9rem "Nunito", sans-serif;
+  padding: 8px 18px; border-radius: 999px; cursor: pointer; font: 500 0.9rem "Lora", sans-serif;
 }
 .btn-ghost:hover { background: rgba(255, 224, 138, 0.12); }
 .btn {
-  padding: 10px 18px; border: 0; border-radius: 12px; cursor: pointer; font: 700 0.92rem "Nunito", sans-serif;
+  padding: 10px 18px; border: 0; border-radius: 12px; cursor: pointer; font: 700 0.92rem "Lora", sans-serif;
   color: #5a0a10; background: linear-gradient(180deg, #ffe9a0, #f5b83d); box-shadow: 0 3px 0 #9a6410;
 }
 .btn:active { transform: translateY(2px); box-shadow: 0 1px 0 #9a6410; }
@@ -89,7 +89,7 @@ body.nofx #bg, body.nofx #fx { display: none; }
 .lantern .body {
   position: relative; height: calc(var(--s) * 64px); border-radius: 50% / 42%; overflow: hidden;
   background: radial-gradient(circle at 35% 28%, #ff6a5a, #d4141d 55%, #8c0a12);
-  display: grid; place-items: center; color: var(--gold-300); font: 800 calc(var(--s) * 22px) "Baloo 2", serif;
+  display: grid; place-items: center; color: var(--gold-300); font: 800 calc(var(--s) * 22px) "Noto Serif Display", serif;
   animation: lanternGlow 2.4s ease-in-out infinite alternate; animation-delay: var(--d, 0s);
 }
 .lantern .body::before {
@@ -130,7 +130,7 @@ body.nofx #bg, body.nofx #fx { display: none; }
 .countdown b { color: var(--gold-300); font-variant-numeric: tabular-nums; }
 
 .greeting { margin: 16px auto 4px; padding: 12px 18px; font-size: 1rem; font-weight: 500; transition: border-color 0.3s; }
-.greeting b { font: 400 1.7rem/1.35 "Pacifico", cursive; color: var(--gold-300); text-shadow: 0 0 14px rgba(255, 200, 80, 0.55); }
+.greeting b { font: 400 1.7rem/1.35 "Great Vibes", cursive; color: var(--gold-300); text-shadow: 0 0 14px rgba(255, 200, 80, 0.55); }
 .greeting.error { border-color: #ff8a8a; background: rgba(255, 60, 60, 0.15); }
 
 /* ---------- Sân khấu vòng quay ---------- */
@@ -174,7 +174,7 @@ body.nofx #bg, body.nofx #fx { display: none; }
 /* ---------- Nút quay ---------- */
 .spin-btn {
   position: relative; overflow: hidden; margin-top: 26px; padding: 17px 48px; border: 0; border-radius: 999px; cursor: pointer;
-  font: 800 1.3rem "Nunito", sans-serif; letter-spacing: 0.07em; color: #6b0a12;
+  font: 800 1.3rem "Lora", sans-serif; letter-spacing: 0.07em; color: #6b0a12;
   background: linear-gradient(180deg, #fff6c2, #f5b83d 55%, #d9961f);
   box-shadow: 0 6px 0 #9a6410, 0 14px 30px rgba(0, 0, 0, 0.45);
   animation: pulseGlow 1.8s ease-in-out infinite; transition: transform 0.1s;
@@ -234,14 +234,14 @@ body.nofx #bg, body.nofx #fx { display: none; }
   opacity: 0; transform: translateY(0) scale(0.92); transition: transform 1s cubic-bezier(0.34, 1.35, 0.64, 1) 0.45s, opacity 0.3s 0.45s;
 }
 .env-card .t { font-size: 0.85rem; font-weight: 700; letter-spacing: 0.04em; }
-.env-card .amount { display: block; font: 800 2.3rem/1.15 "Baloo 2", serif; margin: 6px 0 0; color: #a30f1a; text-shadow: 0 2px 0 rgba(255, 255, 255, 0.6); }
+.env-card .amount { display: block; font: 800 2.3rem/1.15 "Noto Serif Display", serif; margin: 6px 0 0; color: #a30f1a; text-shadow: 0 2px 0 rgba(255, 255, 255, 0.6); }
 .env-front { inset: 0; z-index: 3; border-radius: 12px; background: linear-gradient(170deg, #d4202a, #a30f1a); clip-path: polygon(0 34%, 50% 66%, 100% 34%, 100% 100%, 0 100%); }
 .env-flap {
   left: 0; right: 0; top: 0; height: 66%; z-index: 4; border-radius: 12px 12px 0 0; transform-origin: 50% 0;
   background: linear-gradient(180deg, #e0303a, #b3121f); clip-path: polygon(0 0, 100% 0, 50% 100%);
   transition: transform 0.6s ease-in, z-index 0s 0.3s;
 }
-.env-seal { left: 50%; top: 52%; width: 46px; height: 46px; margin: -23px 0 0 -23px; z-index: 5; border-radius: 50%; display: grid; place-items: center; font: 800 1.3rem "Baloo 2", serif; color: #7a0a12;
+.env-seal { left: 50%; top: 52%; width: 46px; height: 46px; margin: -23px 0 0 -23px; z-index: 5; border-radius: 50%; display: grid; place-items: center; font: 800 1.3rem "Noto Serif Display", serif; color: #7a0a12;
   background: radial-gradient(circle at 35% 30%, #fff3b0, #f5b83d 60%, #b8801a); box-shadow: 0 3px 8px rgba(0, 0, 0, 0.4); transition: opacity 0.3s, transform 0.3s; }
 .envelope.open .env-flap { transform: rotateX(180deg); z-index: 1; }
 .envelope.open .env-seal { opacity: 0; transform: scale(0.3); }
@@ -259,13 +259,13 @@ body.nofx #bg, body.nofx #fx { display: none; }
 .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 14px; margin: 22px 0; }
 .stat { padding: 16px; text-align: center; }
 .stat .label { font-size: 0.8rem; color: var(--gold-300); text-transform: uppercase; letter-spacing: 0.08em; }
-.stat .value { font: 800 1.8rem "Baloo 2", serif; margin-top: 4px; transition: transform 0.25s; }
+.stat .value { font: 800 1.8rem "Noto Serif Display", serif; margin-top: 4px; transition: transform 0.25s; }
 .stat .value.bump { transform: scale(1.18); }
 .section { padding: 18px; margin-bottom: 18px; }
-.section h2 { font: 700 1.2rem "Baloo 2", serif; color: var(--gold-300); margin-bottom: 12px; }
+.section h2 { font: 700 1.2rem "Noto Serif Display", serif; color: var(--gold-300); margin-bottom: 12px; }
 input[type="text"], input[type="number"], input[type="password"] {
   flex: 1; min-width: 120px; padding: 10px 14px; border-radius: 12px; border: 1px solid var(--glass-border);
-  background: rgba(0, 0, 0, 0.25); color: #fff; font: 500 1rem "Nunito", sans-serif; outline: none;
+  background: rgba(0, 0, 0, 0.25); color: #fff; font: 500 1rem "Lora", sans-serif; outline: none;
 }
 input:focus { border-color: var(--gold-500); }
 .link-box { margin-top: 12px; padding: 12px; display: none; word-break: break-all; font-size: 0.88rem; }
@@ -315,7 +315,7 @@ th { color: var(--gold-300); font-weight: 500; font-size: 0.78rem; text-transfor
 .mg-meter { position: relative; height: 18px; margin: 12px auto 0; width: 80%; border-radius: 999px; background: rgba(0, 0, 0, 0.35); border: 1px solid var(--glass-border); overflow: hidden; }
 .mg-meter i { position: absolute; inset: 0 auto 0 0; width: 0; background: linear-gradient(90deg, #f5b83d, #fff3b0); transition: width 0.1s; }
 .mg-meter span { position: absolute; inset: 0; display: grid; place-items: center; font-size: 0.72rem; font-weight: 700; color: #5a0a10; mix-blend-mode: normal; text-shadow: 0 0 3px rgba(255, 255, 255, 0.8); }
-.mg-time { margin-top: 6px; font: 800 1.3rem "Baloo 2", serif; color: var(--gold-300); font-variant-numeric: tabular-nums; }
+.mg-time { margin-top: 6px; font: 800 1.3rem "Noto Serif Display", serif; color: var(--gold-300); font-variant-numeric: tabular-nums; }
 
 .tube-wrap { height: 190px; display: grid; place-items: end center; margin-top: 8px; }
 .tube { position: relative; width: 104px; height: 170px; cursor: pointer; transform-origin: 50% 100%; }
@@ -323,7 +323,7 @@ th { color: var(--gold-300); font-weight: 500; font-size: 0.78rem; text-transfor
   position: absolute; left: 0; right: 0; bottom: 0; height: 110px; z-index: 2; border-radius: 10px 10px 18px 18px; display: grid; place-items: center;
   background: repeating-linear-gradient(90deg, #c4161f 0 14px, #a30f1a 14px 16px); border: 2px solid #f5b83d; box-shadow: 0 10px 20px rgba(0, 0, 0, 0.5);
 }
-.tube-body span { font: 800 1.3rem/1.15 "Baloo 2", serif; color: var(--gold-300); text-shadow: 0 2px 3px rgba(0, 0, 0, 0.5); }
+.tube-body span { font: 800 1.3rem/1.15 "Noto Serif Display", serif; color: var(--gold-300); text-shadow: 0 2px 3px rgba(0, 0, 0, 0.5); }
 .stk { position: absolute; bottom: 90px; width: 11px; height: 92px; z-index: 1; border-radius: 3px; background: linear-gradient(90deg, #e6c27a, #b68a3c); border-top: 12px solid #c4161f; transition: transform 0.9s cubic-bezier(0.34, 1.2, 0.64, 1); }
 .s1 { left: 18px; transform: rotate(-9deg); } .s2 { left: 34px; transform: rotate(-4deg); } .s3 { left: 50px; } .s4 { left: 66px; transform: rotate(5deg); } .s5 { left: 82px; transform: rotate(10deg); }
 .tube.out .stk.pick { transform: translateY(-62px) rotate(-3deg) scale(1.08); z-index: 3; }
@@ -360,7 +360,7 @@ body.admin #amb { position: fixed; inset: 0; width: 100%; height: 100%; pointer-
   animation: sealGlow 2.6s ease-in-out infinite alternate;
 }
 .seal::before { content: ""; position: absolute; inset: -9px; border-radius: 50%; border: 2px dashed rgba(255, 224, 138, 0.7); animation: spinSlow 18s linear infinite; }
-.seal span { font: 800 2.6rem "Baloo 2", serif; color: #a30f1a; text-shadow: 0 2px 0 rgba(255, 255, 255, 0.5); }
+.seal span { font: 800 2.6rem "Noto Serif Display", serif; color: #a30f1a; text-shadow: 0 2px 0 rgba(255, 255, 255, 0.5); }
 @keyframes sealGlow { from { box-shadow: 0 8px 22px rgba(0, 0, 0, 0.5), 0 0 18px rgba(255, 200, 80, 0.4); } to { box-shadow: 0 8px 22px rgba(0, 0, 0, 0.5), 0 0 42px rgba(255, 210, 100, 0.85); } }
 .login-title { font-size: 2rem; letter-spacing: 0.04em; }
 .login-sub { margin: 4px 0 22px; font-size: 0.92rem; color: #ffe9b0; opacity: 0.9; }
@@ -369,7 +369,7 @@ body.admin #amb { position: fixed; inset: 0; width: 100%; height: 100%; pointer-
 .field .ico { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); font-size: 1.05rem; opacity: 0.85; pointer-events: none; }
 .field input {
   width: 100%; min-width: 0; padding: 22px 46px 8px 44px; border-radius: 14px; border: 1px solid var(--glass-border); outline: none;
-  background: rgba(0, 0, 0, 0.28); color: #fff; font: 500 1rem "Nunito", sans-serif; letter-spacing: normal; transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
+  background: rgba(0, 0, 0, 0.28); color: #fff; font: 500 1rem "Lora", sans-serif; letter-spacing: normal; transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
 }
 .field input:focus { border-color: var(--gold-300); background: rgba(0, 0, 0, 0.38); box-shadow: 0 0 0 3px rgba(255, 214, 110, 0.22), 0 0 24px rgba(255, 200, 80, 0.25); }
 .field input:-webkit-autofill { -webkit-text-fill-color: #fff; -webkit-box-shadow: 0 0 0 40px #5a0a12 inset; caret-color: #fff; }
@@ -380,7 +380,7 @@ body.admin #amb { position: fixed; inset: 0; width: 100%; height: 100%; pointer-
 
 .login-btn {
   position: relative; overflow: hidden; width: 100%; margin-top: 6px; padding: 15px; border: 0; border-radius: 999px; cursor: pointer;
-  font: 800 1.05rem "Nunito", sans-serif; letter-spacing: 0.06em; color: #6b0a12; background: linear-gradient(180deg, #fff6c2, #f5b83d 55%, #d9961f);
+  font: 800 1.05rem "Lora", sans-serif; letter-spacing: 0.06em; color: #6b0a12; background: linear-gradient(180deg, #fff6c2, #f5b83d 55%, #d9961f);
   box-shadow: 0 5px 0 #9a6410, 0 12px 26px rgba(0, 0, 0, 0.4); transition: transform 0.1s;
 }
 .login-btn::after { content: ""; position: absolute; top: 0; bottom: 0; width: 40%; left: -60%; background: linear-gradient(100deg, transparent, rgba(255, 255, 255, 0.7), transparent); transform: skewX(-20deg); animation: sweep 3s ease-in-out infinite; }
@@ -403,3 +403,26 @@ body.admin #amb { position: fixed; inset: 0; width: 100%; height: 100%; pointer-
 .admin-page .section:nth-of-type(1) { animation-delay: 0.15s; } .admin-page .section:nth-of-type(2) { animation-delay: 0.2s; } .admin-page .section:nth-of-type(3) { animation-delay: 0.25s; } .admin-page .section:nth-of-type(4) { animation-delay: 0.3s; }
 /* nhãn nổi khi trình duyệt tự điền */
 .field.filled em, .field input:-webkit-autofill + em { top: 14px; transform: none; font-size: 0.7rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--gold-300); }
+
+/* ---------- Phông thư pháp: Great Vibes cho tiêu đề & tên ---------- */
+.hero-title .gold-text, .login-title, .mg-title, .admin-page h1.title, .fortune .f-tier {
+  font-family: "Great Vibes", cursive; font-weight: 400; letter-spacing: 0.01em;
+}
+.hero-title .line1 { font-size: clamp(2.2rem, 10vw, 3.3rem); }
+.hero-title .line2 { font-size: clamp(5rem, 25vw, 8.2rem); line-height: 0.85; margin-top: 0; }
+.login-title { font-size: 3rem; line-height: 1.1; }
+.mg-title { font-size: 2.7rem; line-height: 1.1; }
+.admin-page h1.title { font-size: clamp(2.6rem, 9vw, 3.6rem); }
+.fortune .f-tier { font-size: 3rem; line-height: 1.1; }
+.greeting b { font: 400 2.4rem/1.2 "Great Vibes", cursive; }
+.year-badge, .subtitle { font-family: "Noto Serif Display", serif; }
+.spin-btn, .login-btn { font-family: "Noto Serif Display", serif; font-weight: 800; }
+body { font-weight: 500; }
+
+/* Vàng sáng hơn cho nét thư pháp mảnh */
+.hero-title .gold-text, .login-title, .mg-title, .admin-page h1.title {
+  background-image: linear-gradient(100deg, #ffcf5a 8%, #fff4c2 32%, #ffe08a 52%, #fffbe6 68%, #ffcf5a 92%);
+  background-size: 250% 100%;
+  filter: drop-shadow(0 2px 5px rgba(60, 0, 0, 0.55)) drop-shadow(0 0 12px rgba(255, 190, 70, 0.35));
+}
+.fortune .f-tier { filter: none; }
