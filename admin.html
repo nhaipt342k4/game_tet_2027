@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="robots" content="noindex,nofollow" />
+  <title>Quản trị · Lì Xì Tết 2027</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="gate" id="gate">
+    <div class="glass box">
+      <h2 class="gold-text" style="font-size:1.6rem">Chủ nhà</h2>
+      <p>Nhập mã PIN để vào trang quản trị</p>
+      <input type="password" id="pin" inputmode="numeric" autocomplete="off" />
+      <button class="btn" id="pinBtn">Vào</button>
+      <p id="pinErr" class="hint" style="color:#ffb0b0"></p>
+    </div>
+  </div>
+
+  <main class="page admin-page" id="app" hidden>
+    <h1 class="title gold-text">Quản Trị Lì Xì 2027</h1>
+
+    <div class="stats">
+      <div class="glass stat"><div class="label">Tổng quỹ ban đầu</div><div class="value gold-text" id="sTotal">–</div></div>
+      <div class="glass stat"><div class="label">Đã phát</div><div class="value gold-text" id="sSpent">–</div></div>
+      <div class="glass stat"><div class="label">Số dư còn lại</div><div class="value gold-text" id="sRemain">–</div></div>
+    </div>
+
+    <section class="glass section">
+      <h2>🧧 Tạo link quay cho người nhận</h2>
+      <div class="row">
+        <input type="text" id="inviteName" placeholder="Tên người nhận (vd: Bé Bống)" maxlength="40" />
+        <button class="btn" id="createBtn">Tạo link</button>
+      </div>
+      <div class="glass link-box" id="linkBox">
+        <div id="linkText"></div>
+        <div class="row" style="margin-top:10px">
+          <button class="btn small" id="copyBtn">Copy link</button>
+          <span class="hint" id="linkHint">Gửi qua Zalo / Messenger. Mỗi link chỉ quay được 1 lần.</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="glass section">
+      <h2>💰 Quỹ lì xì</h2>
+      <div class="row">
+        <input type="number" id="budgetInput" min="0" step="1000" placeholder="Tổng quỹ mới (VNĐ), vd: 1000000" />
+        <button class="btn" id="budgetBtn">Thiết lập / Reset quỹ</button>
+      </div>
+      <p class="hint">Thiết lập quỹ mới sẽ đặt lại cả "Tổng quỹ" lẫn "Số dư còn lại" bằng số bạn nhập.</p>
+    </section>
+
+    <section class="glass section">
+      <h2>🎯 Ô giải thưởng &amp; tỷ lệ %</h2>
+      <div id="prizeRows"></div>
+      <div class="row" style="margin-top:8px">
+        <button class="btn small" id="addPrize">+ Thêm ô</button>
+        <button class="btn" id="savePrizes">Lưu tỷ lệ</button>
+        <span class="hint" id="prizeSum"></span>
+      </div>
+      <p class="hint">Giá trị 0 = ô "Chúc may mắn". Tỷ lệ được chuẩn hoá tự động; ô vượt quá số dư sẽ tự bị loại khi quay. Cần 2–12 ô.</p>
+    </section>
+
+    <section class="glass section">
+      <div class="row" style="justify-content:space-between;margin-bottom:10px">
+        <h2 style="margin:0">📜 Lịch sử &amp; link (realtime)</h2>
+        <button class="btn danger small" id="clearBtn">Xóa lịch sử đã quay</button>
+      </div>
+      <div class="table-scroll">
+        <table>
+          <thead><tr><th>Tên</th><th>Trúng</th><th>Thời gian</th><th>Trạng thái</th><th></th></tr></thead>
+          <tbody id="rows"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <div class="toast" id="toast"></div>
+  <script type="module" src="admin.js"></script>
+</body>
+</html>
