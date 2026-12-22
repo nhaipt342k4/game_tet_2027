@@ -469,6 +469,20 @@ const whoAt = (i) => invite.players[i] || (invite.spins > 1 ? `Lượt ${i + 1}`
 const isExpired = () => !!invite && invite.expiresAt > 0 && Date.now() > invite.expiresAt;
 const canSpin = () => !!invite && !invite.legacy && invite.spinsLeft > 0 && !invite.pending && !isExpired();
 
+let shownN = 0;
+const RES_ICON = { money: "🧧", fun: "🎁", extra: "✨", none: "🍀" };
+function renderResults(inv) {
+  const rs = inv.results, total = rs.reduce((a, r) => a + (r.type === "money" ? Number(r.prize) || 0 : 0), 0), solo = rs.length === 1;
+  const item = (r, i) => `<li class="rl${i >= shownN ? " fresh" : ""} t-${r.type || "money"}" style="--i:${i - shownN}">
+    <span class="rl-ic">${RES_ICON[r.type] || "🧧"}</span>
+    <span class="rl-who"><b>${esc(r.who || "")}</b>${solo || /^Lượt\s/.test(r.who || "") ? "" : `<small>Lượt ${i + 1}</small>`}</span>
+    <span class="rl-what">${esc(r.label)}</span></li>`;
+  els.resultList.classList.toggle("solo", solo);
+  els.resultList.innerHTML = rs.map(item).join("") +
+    (total > 0 && rs.length > 1 ? `<li class="rl-total${rs.length > shownN ? " fresh" : ""}" style="--i:${rs.length - shownN}"><span>Tổng lộc nhận được</span><b>${fmt(total)}</b></li>` : "");
+  shownN = rs.length;
+}
+
 function render() {
   syncBoard();
   els.resultCard.hidden = true; els.spin.disabled = true; setSpinLabel("🧧 QUAY NGAY"); $("#luckBadge").hidden = true;
@@ -478,7 +492,7 @@ function render() {
   if (invite === null) return setGreeting("Link không hợp lệ, vui lòng xin link mới từ chủ nhà 🧧", true);
   const inv = invite, last = inv.results[inv.results.length - 1];
   if (inv.results.length) {
-    els.resultList.innerHTML = inv.results.map((r) => `<li><span class="who">${esc(r.who || "")}</span><b class="what">${esc(r.label)}</b></li>`).join("");
+    renderResults(inv);
     els.resultCard.hidden = false;
     if (!spinning) restOnResult(last);
   }

@@ -646,3 +646,39 @@ body { font-weight: 500; }
 .qr-card h3 { font-family: "Noto Serif Display", serif; color: var(--gold-300); margin-bottom: 10px; }
 .qr-card img { width: 100%; max-width: 260px; border-radius: 12px; background: #fff; }
 .qr-card .hint { word-break: break-all; margin-top: 8px; font-size: .72rem; }
+
+/* ===== Thẻ kết quả mới ===== */
+.result-card { position: relative; overflow: hidden; padding: 18px 16px 16px; border-radius: 22px; border: 1px solid rgba(255, 224, 138, .75);
+  background: linear-gradient(165deg, rgba(150, 18, 30, .78), rgba(70, 5, 12, .85)); box-shadow: 0 0 34px rgba(255, 200, 80, .32), 0 12px 36px rgba(0, 0, 0, .4), inset 0 0 40px rgba(255, 214, 110, .08); }
+.result-card::before { content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(110deg, transparent 40%, rgba(255, 236, 170, .16) 50%, transparent 60%); transform: translateX(-120%); animation: sheen 5s ease-in-out 1s infinite; }
+.result-card .rc-title { display: flex; align-items: center; gap: 12px; justify-content: center; font: 400 1.9rem/1.1 "Great Vibes", cursive; letter-spacing: .01em; text-transform: none; color: #ffeaa6; text-shadow: 0 0 14px rgba(255, 190, 70, .5); }
+.result-card .rc-title i { flex: 1; height: 1.5px; background: linear-gradient(90deg, transparent, rgba(255, 224, 138, .8)); }
+.result-card .rc-title i:last-child { transform: scaleX(-1); }
+.result-list { gap: 9px; margin: 14px 0 14px; }
+.result-list .rl { position: relative; display: flex; align-items: center; gap: 12px; padding: 10px 14px 10px 10px; border-radius: 16px; text-align: left;
+  background: linear-gradient(100deg, rgba(255, 224, 138, .16), rgba(0, 0, 0, .22) 60%); border: 1px solid rgba(255, 224, 138, .28); }
+.result-list .rl.fresh { animation: rlIn .6s cubic-bezier(.34, 1.4, .64, 1) both; animation-delay: calc(var(--i, 0) * .12s + .1s); }
+@keyframes rlIn { from { opacity: 0; transform: translateX(-24px) scale(.94); } to { opacity: 1; transform: none; } }
+.rl-ic { flex: none; width: 44px; height: 52px; display: grid; place-items: center; font-size: 1.5rem; border-radius: 8px; border: 1.5px solid #f5b83d;
+  background: linear-gradient(165deg, #d4202a, #8c0a12); box-shadow: 0 4px 10px rgba(0, 0, 0, .4), 0 0 12px rgba(255, 190, 70, .25); }
+.rl-who { flex: 1; min-width: 0; display: grid; }
+.rl-who b { font-weight: 700; color: #fff1c8; font-size: 1rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rl-who small { font-size: .74rem; color: #ffd98a; opacity: .75; }
+.rl-what { flex: none; text-align: right; font: 800 1.35rem/1.1 "Noto Serif Display", serif; max-width: 52%;
+  background: linear-gradient(100deg, #ffcf5a 10%, #fff7cf 40%, #ffe08a 60%, #ffb02e 95%); -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-fill-color: transparent;
+  filter: drop-shadow(0 2px 4px rgba(60, 0, 0, .5)); }
+.rl.t-fun .rl-what, .rl.t-extra .rl-what, .rl.t-none .rl-what { font-size: 1rem; line-height: 1.25; }
+.rl.t-none .rl-ic { background: linear-gradient(165deg, #2f7a3e, #144a22); }
+.rl.t-fun .rl-ic { background: linear-gradient(165deg, #c2368f, #6a1450); }
+.rl.t-extra .rl-ic { background: linear-gradient(165deg, #3b7bd8, #1a3f86); }
+.result-list.solo .rl { flex-direction: column; text-align: center; gap: 4px; padding: 18px 14px 16px; background: radial-gradient(circle at 50% 0, rgba(255, 224, 138, .26), rgba(0, 0, 0, .2) 70%); }
+.result-list.solo .rl-ic { width: 58px; height: 68px; font-size: 2rem; }
+.result-list.solo .rl-who b { font-size: 1.05rem; }
+.result-list.solo .rl-who::before { content: "Chúc mừng"; font: 400 1.5rem/1 "Great Vibes", cursive; color: #ffeaa6; }
+.result-list.solo .rl-what { font-size: 2.5rem; max-width: 100%; text-align: center; }
+.result-list.solo .rl.t-fun .rl-what, .result-list.solo .rl.t-extra .rl-what, .result-list.solo .rl.t-none .rl-what { font-size: 1.5rem; }
+.rl-total { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 10px 14px; border-radius: 14px; border: 1px dashed rgba(255, 224, 138, .6); background: rgba(255, 224, 138, .08); }
+.rl-total span { font-size: .85rem; letter-spacing: .06em; text-transform: uppercase; color: #ffe9b0; }
+.rl-total b { font: 800 1.5rem "Noto Serif Display", serif; color: #fff3b0; text-shadow: 0 0 14px rgba(255, 200, 80, .7); }
+.rl-total.fresh { animation: rlIn .6s cubic-bezier(.34, 1.4, .64, 1) both; animation-delay: calc(var(--i, 0) * .12s + .1s); }
