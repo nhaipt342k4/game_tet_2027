@@ -13,8 +13,22 @@
       ".write": "auth.uid === 'ZRKDF1ml3WPD5dMl7mFvaUiYt752'",
       "$token": {
         ".read": true,
-        ".write": "data.exists() && newData.exists() && newData.child('name').val() === data.child('name').val() && ((data.child('used').val() === false && newData.child('used').val() === true) || (data.child('used').val() === true && (data.child('prizeLabel').val() === '' || !data.child('prizeLabel').exists()) && ((newData.child('used').val() === true && newData.child('prizeLabel').val() !== '') || (newData.child('used').val() === false && (newData.child('prizeLabel').val() === '' || !newData.child('prizeLabel').exists())))))",
-        ".validate": "newData.hasChildren(['name', 'used'])"
+        ".validate": "newData.hasChildren(['name', 'spins', 'play'])",
+        "play": {
+          ".write": "data.exists() && newData.exists() && ((data.child('pending').val() === null && data.child('spinsLeft').val() >= 1 && newData.child('spinsLeft').val() === data.child('spinsLeft').val() - 1 && newData.child('pending').isString() && (!data.parent().child('expiresAt').exists() || now < data.parent().child('expiresAt').val())) || (data.child('pending').val() !== null && newData.child('pending').val() === null && newData.child('spinsLeft').val() >= data.child('spinsLeft').val() && newData.child('spinsLeft').val() <= data.child('spinsLeft').val() + 1))",
+          ".validate": "newData.child('spinsLeft').isNumber() && newData.child('spinsLeft').val() >= 0 && newData.child('spinsLeft').val() <= 60"
+        }
+      }
+    },
+    "leaderboard": {
+      ".read": true,
+      ".write": "auth.uid === 'ZRKDF1ml3WPD5dMl7mFvaUiYt752'",
+      ".indexOn": [
+        "prize"
+      ],
+      "$id": {
+        ".write": "!data.exists() && newData.exists()",
+        ".validate": "newData.hasChildren(['name', 'prize', 'at']) && newData.child('name').isString() && newData.child('name').val().length <= 40 && newData.child('prize').isNumber() && newData.child('prize').val() >= 0 && newData.child('prize').val() <= 100000000 && newData.child('at').isNumber()"
       }
     }
   }

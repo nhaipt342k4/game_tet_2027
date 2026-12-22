@@ -11,6 +11,16 @@ const DEFAULT_PRIZES = [
   { value: 100000, weight: 8 }, { value: 200000, weight: 3 }, { value: 500000, weight: 1 }, { value: 0, weight: 4 },
 ];
 
+const toArr = (x) => (Array.isArray(x) ? x.filter(Boolean) : x ? Object.values(x).filter(Boolean) : []);
+const TYPES = { money: "💰 Tiền", fun: "🎁 Việc vui", extra: "✨ Quay thêm", none: "🍀 May mắn" };
+function normPrize(p) {
+  const value = Math.max(0, Number(p?.value) || 0);
+  let type = TYPES[p?.type] ? p.type : value > 0 ? "money" : "none";
+  if (type === "money" && value === 0) type = "none";
+  return { type, value: type === "money" ? value : 0, label: type === "fun" ? String(p?.label || "") : "", weight: Math.max(0, Number(p?.weight) || 0) };
+}
+const fmtTime = (ms) => new Date(ms).toLocaleString("vi-VN", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" });
+
 function toast(msg) {
   const t = $("#toast"); t.textContent = msg; t.classList.add("show");
   clearTimeout(toast.id); toast.id = setTimeout(() => t.classList.remove("show"), 2200);
@@ -60,7 +70,7 @@ const shake = () => { const b = $(".login"); b.classList.remove("shake"); void b
 $("#logoutBtn").onclick = async () => { await signOut(auth); location.reload(); };
 
 /* ---------- Chính ---------- */
-let db, invites = {}, prizeDraft = DEFAULT_PRIZES.map((p) => ({ ...p })), lastLink = "";
+let db, invites = {}, prizeDraft = DEFAULT_PRIZES.map(normPrize), lastLink = "";
 let started = false, prizesDirty = false;
 
 function start() {
@@ -71,10 +81,12 @@ function start() {
     setStat("#sTotal", fmt(s.totalBudget)); setStat("#sSpent", fmt((s.totalBudget || 0) - (s.remainingBudget || 0))); setStat("#sRemain", fmt(s.remainingBudget));
     if (!prizesDirty) {
       const list = Array.isArray(s.prizes) ? s.prizes : s.prizes ? Object.values(s.prizes) : null;
-      if (list) prizeDraft = list.map((p) => ({ value: Number(p.value) || 0, weight: Number(p.weight) || 0 }));
+      if (list) prizeDraft = list.map(normPrize);
       renderPrizes();
     }
+    $("#boardToggle").checked = !!s.leaderboardOn;
   });
+  onValue(ref(db, "leaderboard"), (snap) => { const n = snap.size; $("#boardCount").textContent = n ? n + " lượt trong bảng" : "Bảng đang trống"; });
   onValue(ref(db, "invites"), (snap) => { invites = snap.val() || {}; renderRows(); }, denied);
 
   renderPrizes();
@@ -82,7 +94,12 @@ function start() {
   $("#inviteName").addEventListener("keydown", (e) => e.key === "Enter" && createInvite());
   $("#copyBtn").onclick = () => copy(lastLink);
   $("#budgetBtn").onclick = setBudget;
-  $("#addPrize").onclick = () => { if (prizeDraft.length >= 12) return toast("Tối đa 12 ô"); prizesDirty = true; prizeDraft.push({ value: 10000, weight: 5 }); renderPrizes(); };
+  const addPrize = (p) => { if (prizeDraft.length >= 12) return toast("Tối đa 12 ô"); prizesDirty = true; prizeDraft.push(p); renderPrizes(); };
+  $("#addPrize").onclick = () => addPrize({ type: "money", value: 10000, label: "", weight: 5 });
+  $("#addFun").onclick = () => addPrize({ type: "fun", value: 0, label: "Hôn mẹ một cái", weight: 4 });
+  $("#addExtra").onclick = () => addPrize({ type: "extra", value: 0, label: "", weight: 3 });
+  $("#boardToggle").onchange = (e) => update(ref(db, "settings"), { leaderboardOn: e.target.checked }).then(() => toast(e.target.checked ? "Đã bật bảng xếp hạng" : "Đã tắt bảng xếp hạng"));
+  $("#boardClear").onclick = async () => { if (confirm("Xóa toàn bộ bảng xếp hạng?")) { await remove(ref(db, "leaderboard")); toast("Đã xóa bảng"); } };
   $("#savePrizes").onclick = savePrizes;
   $("#clearBtn").onclick = clearHistory;
 }
@@ -104,14 +121,20 @@ async function copy(text) {
 }
 
 async function createInvite() {
-  const name = $("#inviteName").value.trim();
-  if (!name) return toast("Nhập tên người nhận trước nhé");
+  const names = $("#inviteName").value.split(",").map((s) => s.trim().slice(0, 30)).filter(Boolean).slice(0, 10);
+  if (!names.length) return toast("Nhập tên người nhận trước nhé");
+  const spins = Math.min(20, Math.max(1, Math.floor(Number($("#inviteSpins").value)) || names.length));
+  const expVal = $("#inviteExp").value, expiresAt = expVal ? new Date(expVal).getTime() : 0;
+  if (expVal && !(expiresAt > Date.now())) return toast("Hạn sử dụng phải ở tương lai");
   const wish = $("#inviteWish").value.trim().slice(0, 200);
-  const token = makeToken();
-  await set(ref(db, "invites/" + token), { name, used: false, prize: 0, prizeLabel: "", usedAt: null, createdAt: Date.now(), ...(wish ? { wish } : {}), ...($("#inviteMg").checked ? {} : { minigames: false }) });
+  const token = makeToken(), name = names.join(", ");
+  await set(ref(db, "invites/" + token), {
+    name, players: names, spins, createdAt: Date.now(), play: { spinsLeft: spins },
+    ...(wish ? { wish } : {}), ...($("#inviteMg").checked ? {} : { minigames: false }), ...(expiresAt ? { expiresAt } : {}),
+  });
   lastLink = linkFor(token);
-  $("#linkText").textContent = name + " → " + lastLink;
-  $("#linkBox").classList.add("show"); $("#inviteName").value = ""; $("#inviteWish").value = "";
+  $("#linkText").textContent = name + (spins > 1 ? ` (${spins} lượt)` : "") + " → " + lastLink;
+  $("#linkBox").classList.add("show"); $("#inviteName").value = ""; $("#inviteWish").value = ""; $("#inviteSpins").value = ""; $("#inviteExp").value = "";
   copy(lastLink);
 }
 
@@ -129,12 +152,17 @@ function renderPrizes() {
   const sum = prizeDraft.reduce((a, p) => a + p.weight, 0);
   prizeDraft.forEach((p, i) => {
     const row = document.createElement("div"); row.className = "prize-row";
-    row.innerHTML = `<input type="number" min="0" step="1000" value="${p.value}" aria-label="Giá trị" />
+    const opts = Object.entries(TYPES).map(([k, t]) => `<option value="${k}"${k === p.type ? " selected" : ""}>${t}</option>`).join("");
+    const field = p.type === "money" ? `<input type="number" min="1000" step="1000" value="${p.value}" aria-label="Số tiền" />`
+      : p.type === "fun" ? `<input type="text" maxlength="40" value="${esc(p.label)}" placeholder="Việc vui, vd: Hát một bài" aria-label="Việc vui" />`
+      : `<input type="text" value="${p.type === "extra" ? "Được quay thêm 1 lượt" : "Chúc may mắn (ô dự phòng)"}" disabled />`;
+    row.innerHTML = `<select aria-label="Loại ô">${opts}</select>${field}
       <input type="number" min="0" step="0.5" value="${p.weight}" aria-label="Tỷ lệ" />
       <span class="hint">${sum ? ((p.weight / sum) * 100).toFixed(1) : 0}%</span>
       <button class="btn danger small">✕</button>`;
-    const [vi, wi] = row.querySelectorAll("input");
-    vi.oninput = () => { prizesDirty = true; p.value = Math.max(0, Math.floor(Number(vi.value) || 0)); };
+    const sel = row.querySelector("select"), [f, wi] = row.querySelectorAll("input");
+    sel.onchange = () => { prizesDirty = true; const t = sel.value; Object.assign(p, { type: t, value: t === "money" ? 10000 : 0, label: t === "fun" ? "Hôn mẹ một cái" : "" }); renderPrizes(); };
+    if (!f.disabled) f.oninput = () => { prizesDirty = true; if (p.type === "money") p.value = Math.max(0, Math.floor(Number(f.value) || 0)); else p.label = f.value.slice(0, 40); };
     wi.oninput = () => { prizesDirty = true; p.weight = Math.max(0, Number(wi.value) || 0); updateSum(); };
     wi.onchange = renderPrizes;
     row.querySelector("button").onclick = () => {
@@ -150,44 +178,59 @@ function updateSum() {
   $("#prizeSum").textContent = "Tổng tỷ lệ nhập: " + +sum.toFixed(2) + (sum === 100 ? " ✔" : " (sẽ được chuẩn hoá về 100%)");
 }
 async function savePrizes() {
-  const list = prizeDraft.map((p) => ({ value: p.value, weight: p.weight }));
+  const list = prizeDraft.map((p) => ({ type: p.type, value: p.type === "money" ? p.value : 0, weight: p.weight, ...(p.type === "fun" ? { label: p.label.trim() } : {}) }));
   if (list.length < 2) return toast("Cần ít nhất 2 ô");
-  if (!list.some((p) => p.value === 0)) { if (list.length >= 12) return toast("Cần 1 ô giá trị 0 (Chúc may mắn) làm dự phòng"); list.push({ value: 0, weight: 0 }); }
+  if (list.some((p) => p.type === "money" && p.value < 1000)) return toast("Ô tiền cần từ 1.000đ trở lên");
+  if (list.some((p) => p.type === "fun" && !p.label)) return toast("Hãy nhập nội dung cho ô Việc vui");
+  if (!list.some((p) => p.type === "none")) { if (list.length >= 12) return toast("Cần 1 ô May mắn làm dự phòng, hãy xóa bớt 1 ô"); list.push({ type: "none", value: 0, weight: 0 }); }
   if (!list.some((p) => p.weight > 0)) return toast("Ít nhất 1 ô phải có tỷ lệ > 0");
   await update(ref(db, "settings"), { prizes: list });
-  prizesDirty = false; prizeDraft = list; renderPrizes(); toast("Đã lưu tỷ lệ ✔");
+  prizesDirty = false; prizeDraft = list.map(normPrize); renderPrizes(); toast("Đã lưu tỷ lệ ✔");
 }
 
 /* ---------- Lịch sử ---------- */
+function viewOf(token, v) {
+  const legacy = !v.play;
+  const results = legacy ? (v.used && v.prizeLabel ? [{ who: v.name, label: v.prizeLabel, at: v.usedAt, fortune: v.fortune, luck: v.luck }] : []) : toArr(v.play.results);
+  const spinsLeft = legacy ? (v.used ? 0 : 1) : Number(v.play.spinsLeft) || 0;
+  const pending = legacy ? !!(v.used && !v.prizeLabel) : !!v.play.pending;
+  const done = spinsLeft === 0 && !pending;
+  const expired = !!v.expiresAt && Date.now() > v.expiresAt && spinsLeft > 0 && !pending;
+  const lastAt = results.reduce((m, r) => Math.max(m, Number(r.at) || 0), 0) || v.createdAt || 0;
+  return { token, v, legacy, results, spinsLeft, pending, done, expired, lastAt, total: results.length + spinsLeft + (pending ? 1 : 0) };
+}
 function renderRows() {
-  const items = Object.entries(invites)
-    .map(([token, v]) => ({ token, ...v }))
-    .sort((a, b) => (b.usedAt || b.createdAt || 0) - (a.usedAt || a.createdAt || 0));
+  const items = Object.entries(invites).map(([t, v]) => viewOf(t, v)).sort((a, b) => b.lastAt - a.lastAt);
   const tb = $("#rows"); tb.innerHTML = "";
-  if (!items.length) { tb.innerHTML = `<tr><td colspan="5" class="hint">Chưa có link nào.</td></tr>`; return; }
+  if (!items.length) { tb.innerHTML = `<tr><td colspan="6" class="hint">Chưa có link nào.</td></tr>`; return; }
   for (const it of items) {
-    const status = !it.used ? ["new", "Chưa quay"] : it.prizeLabel ? ["used", "Đã quay"] : ["pending", "Đang xử lý"];
+    const { v } = it;
+    const status = it.pending ? ["pending", "Đang xử lý"] : it.done ? ["used", "Đã quay xong"] : it.expired ? ["pending", "Hết hạn"] : it.results.length ? ["used", "Đang quay"] : ["new", "Chưa quay"];
+    const res = it.results.length
+      ? it.results.map((r) => `<div>${r.who && it.total > 1 ? `<span class="hint">${esc(r.who)}:</span> ` : ""}${esc(r.label)}${r.fortune || r.luck ? ` <span title="Quẻ ${esc(r.fortune || "–")} · may mắn ${Number(r.luck) || 0}">🎋</span>` : ""}</div>`).join("")
+      : "–";
     const tr = document.createElement("tr");
-    tr.innerHTML = `<td>${esc(it.name)}${it.wish ? ` <span title="${esc(it.wish)}">💌</span>` : ""}</td>
-      <td>${it.prizeLabel ? esc(it.prizeLabel) : "–"}${it.fortune || it.luck ? ` <span title="Quẻ ${esc(it.fortune || "–")} · may mắn ${Number(it.luck) || 0}">🎋</span>` : ""}</td>
-      <td>${it.usedAt ? new Date(it.usedAt).toLocaleString("vi-VN") : "–"}</td>
+    tr.innerHTML = `<td>${esc(v.name)}${v.wish ? ` <span title="${esc(v.wish)}">💌</span>` : ""}</td>
+      <td>${res}</td>
+      <td>${it.results.length}/${it.total}</td>
+      <td>${it.results.length ? fmtTime(it.lastAt) : "–"}${v.expiresAt ? `<div class="hint" style="margin:0">hạn ${fmtTime(v.expiresAt)}</div>` : ""}</td>
       <td><span class="badge ${status[0]}">${status[1]}</span></td>
       <td style="white-space:nowrap"></td>`;
     const cell = tr.lastElementChild;
-    if (!it.used) {
+    if (!it.done && !it.legacy) {
       const c = document.createElement("button"); c.className = "btn small"; c.textContent = "Copy link";
       c.onclick = () => copy(linkFor(it.token)); cell.appendChild(c);
     }
     const d = document.createElement("button"); d.className = "btn danger small"; d.style.marginLeft = "6px"; d.textContent = "Xóa";
-    d.onclick = async () => { if (confirm("Xóa lượt của " + it.name + "? Link sẽ không còn dùng được.")) await remove(ref(db, "invites/" + it.token)); };
+    d.onclick = async () => { if (confirm("Xóa link của " + v.name + "? Link sẽ không còn dùng được.")) await remove(ref(db, "invites/" + it.token)); };
     cell.appendChild(d);
     tb.appendChild(tr);
   }
 }
 async function clearHistory() {
-  const used = Object.keys(invites).filter((t) => invites[t].used);
-  if (!used.length) return toast("Chưa có lượt quay nào để xóa");
-  if (!confirm(`Xóa ${used.length} lượt đã quay? Link tương ứng sẽ không còn hợp lệ. (Số dư quỹ không đổi)`)) return;
+  const used = Object.entries(invites).filter(([t, v]) => viewOf(t, v).done).map(([t]) => t);
+  if (!used.length) return toast("Chưa có link nào quay xong để xóa");
+  if (!confirm(`Xóa ${used.length} link đã quay xong? Link tương ứng sẽ không còn hợp lệ. (Số dư quỹ không đổi)`)) return;
   const patch = {}; used.forEach((t) => (patch[t] = null));
   await update(ref(db, "invites"), patch); toast("Đã xóa lịch sử");
 }

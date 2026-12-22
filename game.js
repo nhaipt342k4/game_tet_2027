@@ -1,12 +1,13 @@
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import { getDatabase, ref, onValue, get, runTransaction, update } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+import { getDatabase, ref, onValue, get, runTransaction, push, query, orderByChild, limitToLast } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
 import { firebaseConfig, isConfigured } from "./firebase-config.js?v=4";
 
 const $ = (s) => document.querySelector(s);
 const rand = (a, b) => a + Math.random() * (b - a);
 const fmt = (n) => Number(n).toLocaleString("vi-VN") + "đ";
 const shortLabel = (n) => (n === 0 ? "May mắn" : n >= 1e6 ? n / 1e6 + "tr" : n >= 1000 ? n / 1000 + "K" : String(n));
-const labelOf = (n) => (n === 0 ? "Chúc may mắn" : fmt(n));
+const fmtTime = (ms) => new Date(ms).toLocaleString("vi-VN", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" });
+const prizeText = (p) => (p.type === "money" ? fmt(p.value) : p.type === "extra" ? "Quay thêm 1 lượt" : p.type === "fun" ? p.label || "Việc vui" : "Chúc may mắn");
 const esc = (s) => String(s).replace(/[&<>"']/g, (m) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
 const TWO_PI = Math.PI * 2;
 const buzz = (p) => { try { navigator.vibrate && navigator.vibrate(p); } catch (_) {} };
@@ -27,7 +28,8 @@ const WISHES = [
 
 /* ====================== Trạng thái ====================== */
 const token = new URLSearchParams(location.search).get("token");
-let prizes = DEFAULT_PRIZES.slice();
+let prizes = normalizePrizes(DEFAULT_PRIZES);
+let rawInvite, boardOn = false, unsubBoard = null;
 let invite; // undefined = đang tải, null = không tồn tại
 let rot = 0;
 let spinning = false;
@@ -37,17 +39,20 @@ let currentWish = "";
 
 const els = {
   greeting: $("#greeting"), spin: $("#spinBtn"), pointer: $("#pointer"), canvas: $("#wheel"), stage: $("#stage"),
-  resultCard: $("#resultCard"), resultAmount: $("#resultAmount"),
+  resultCard: $("#resultCard"), resultList: $("#resultList"),
   modalBg: $("#modalBg"), envelope: $("#envelope"), modalAmount: $("#modalAmount"), modalWish: $("#modalWish"), modalTitle: $("#modalTitle"),
 };
 
 function normalizePrizes(raw) {
   let list = Array.isArray(raw) ? raw : raw ? Object.values(raw) : [];
-  list = list
-    .map((p) => ({ value: Math.max(0, Number(p?.value) || 0), weight: Math.max(0, Number(p?.weight) || 0) }))
-    .filter((p) => Number.isFinite(p.value));
-  if (list.length < 2) list = DEFAULT_PRIZES.slice();
-  if (!list.some((p) => p.value === 0)) list.push({ value: 0, weight: 0 }); // ô dự phòng khi hết quỹ
+  list = list.map((p) => {
+    const value = Math.max(0, Number(p?.value) || 0);
+    let type = ["money", "none", "fun", "extra"].includes(p?.type) ? p.type : value > 0 ? "money" : "none";
+    if (type === "money" && value === 0) type = "none";
+    return { type, value: type === "money" ? value : 0, label: type === "fun" ? String(p?.label || "Việc vui").slice(0, 40) : "", weight: Math.max(0, Number(p?.weight) || 0) };
+  });
+  if (list.length < 2) list = DEFAULT_PRIZES.map((p) => ({ type: p.value > 0 ? "money" : "none", value: p.value, label: "", weight: p.weight }));
+  if (!list.some((p) => p.type === "none")) list.push({ type: "none", value: 0, label: "", weight: 0 }); // ô dự phòng khi hết quỹ
   return list;
 }
 
@@ -280,7 +285,7 @@ addEventListener("resize", resizeAll);
 
 const SEG_COLORS = {
   a: ["#7a0a12", "#b3121f", "#e5303a"], b: ["#5e060e", "#8c0f1a", "#c4161f"],
-  gold: ["#b8801a", "#f3c14a", "#fff0a8"], zero: ["#2b0508", "#4a0c12", "#6a1219"],
+  gold: ["#b8801a", "#f3c14a", "#fff0a8"], fun: ["#0b4d3c", "#14795c", "#26b387"], extra: ["#2d1b69", "#5b34c2", "#8e66ff"], zero: ["#2b0508", "#4a0c12", "#6a1219"],
 };
 
 function drawWheel(time) {
@@ -313,26 +318,32 @@ function drawWheel(time) {
   // Các ô giải
   const glints = [];
   for (let i = 0; i < n; i++) {
-    const a0 = rot + i * seg - Math.PI / 2, v = prizes[i].value;
-    const kind = v === 0 ? "zero" : v >= 100000 ? "gold" : i % 2 ? "b" : "a";
+    const a0 = rot + i * seg - Math.PI / 2, p = prizes[i], v = p.value;
+    const kind = p.type === "none" ? "zero" : p.type === "fun" ? "fun" : p.type === "extra" ? "extra" : v >= 100000 ? "gold" : i % 2 ? "b" : "a";
     const cols = SEG_COLORS[kind];
     const g = wctx.createRadialGradient(c, c, r2 * 0.1, c, c, r2);
     g.addColorStop(0, cols[0]); g.addColorStop(0.6, cols[1]); g.addColorStop(1, cols[2]);
     wctx.beginPath(); wctx.moveTo(c, c); wctx.arc(c, c, r2, a0, a0 + seg); wctx.closePath();
     wctx.fillStyle = g; wctx.fill(); wctx.strokeStyle = "rgba(255,224,138,.55)"; wctx.lineWidth = 1.2; wctx.stroke();
-    if (kind === "gold") glints.push(a0 + seg / 2, i);
+    if (kind === "gold" || kind === "extra") glints.push(a0 + seg / 2, i);
 
     wctx.save(); wctx.translate(c, c); wctx.rotate(a0 + seg / 2); wctx.textBaseline = "middle"; wctx.textAlign = "right";
-    const fs = Math.max(12, S * (n > 8 ? 0.05 : 0.06));
-    if (v === 0) {
-      wctx.font = `900 ${fs * 0.72}px "Noto Serif Display", sans-serif`; wctx.fillStyle = "#ffe08a";
-      wctx.fillText("🍀 May mắn", r2 - S * 0.035, 0);
-    } else {
+    const fs = Math.max(12, S * (n > 8 ? 0.05 : 0.06)), edge = r2 - S * 0.035;
+    if (p.type === "none") {
+      wctx.font = `800 ${fs * 0.8}px "Noto Serif Display", sans-serif`; wctx.fillStyle = "#ffe08a";
+      wctx.fillText("🍀 May mắn", edge, 0);
+    } else if (p.type === "money") {
       wctx.font = `800 ${fs * 1.1}px "Noto Serif Display", sans-serif`;
       wctx.lineWidth = 3; wctx.strokeStyle = kind === "gold" ? "rgba(255,255,255,.35)" : "rgba(0,0,0,.4)"; wctx.lineJoin = "round";
-      const txt = shortLabel(v); wctx.strokeText(txt, r2 - S * 0.035, 0);
-      wctx.fillStyle = kind === "gold" ? "#7a0a12" : "#ffe08a"; wctx.fillText(txt, r2 - S * 0.035, 0);
+      const txt = shortLabel(v); wctx.strokeText(txt, edge, 0);
+      wctx.fillStyle = kind === "gold" ? "#7a0a12" : "#ffe08a"; wctx.fillText(txt, edge, 0);
       wctx.textAlign = "center"; wctx.font = `${fs * 0.8}px sans-serif`; wctx.fillText("🧧", r2 * 0.4, 0);
+    } else { // việc vui / quay thêm: tự co chữ cho vừa ô
+      const txt = p.type === "extra" ? "✨ Quay thêm" : "🎁 " + p.label, avail = edge - S * 0.15;
+      let size = fs * 0.95; wctx.font = `800 ${size}px "Noto Serif Display", serif`;
+      while (wctx.measureText(txt).width > avail && size > 9) { size -= 1; wctx.font = `800 ${size}px "Noto Serif Display", serif`; }
+      wctx.lineWidth = 3; wctx.strokeStyle = "rgba(0,0,0,.45)"; wctx.lineJoin = "round"; wctx.strokeText(txt, edge, 0);
+      wctx.fillStyle = "#fff6d0"; wctx.fillText(txt, edge, 0);
     }
     wctx.restore();
   }
@@ -411,8 +422,12 @@ function animateTo(index, duration = 6200) {
     })(t0);
   });
 }
-function restOn(value) {
-  const i = prizes.findIndex((p) => p.value === value);
+function matchIndex(r) {
+  if (!r) return -1;
+  return prizes.findIndex((p) => p.type === r.type && (r.type === "money" ? p.value === r.prize : r.type === "fun" ? p.label === r.label : true));
+}
+function restOnResult(r) {
+  const i = matchIndex(r);
   if (i >= 0) rot = -(i + 0.5) * (TWO_PI / prizes.length);
 }
 
@@ -435,66 +450,113 @@ function setGreeting(html, error = false) {
 }
 function setSpinLabel(text, busy = false) { els.spin.textContent = text; els.spin.classList.toggle("busy", busy); }
 
+const toArr = (x) => (Array.isArray(x) ? x.filter(Boolean) : x ? Object.values(x).filter(Boolean) : []);
+function normInvite(raw) {
+  if (!raw) return raw;
+  const legacy = !raw.play; // link tạo từ phiên bản cũ (một lượt, không có nhánh play)
+  const results = legacy
+    ? raw.used && raw.prizeLabel ? [{ who: raw.name, type: Number(raw.prize) > 0 ? "money" : "none", prize: Number(raw.prize) || 0, label: raw.prizeLabel }] : []
+    : toArr(raw.play.results);
+  const players = toArr(raw.players);
+  return {
+    ...raw, legacy, results, players: players.length ? players : [raw.name], spins: Number(raw.spins) || 1,
+    spinsLeft: legacy ? (raw.used ? 0 : 1) : Number(raw.play.spinsLeft) || 0,
+    pending: legacy ? (raw.used && !raw.prizeLabel ? "legacy" : null) : raw.play.pending || null,
+    expiresAt: Number(raw.expiresAt) || 0,
+  };
+}
+const whoAt = (i) => invite.players[i] || (invite.spins > 1 ? `Lượt ${i + 1}` : invite.name);
+const isExpired = () => !!invite && invite.expiresAt > 0 && Date.now() > invite.expiresAt;
+const canSpin = () => !!invite && !invite.legacy && invite.spinsLeft > 0 && !invite.pending && !isExpired();
+
 function render() {
+  syncBoard();
   els.resultCard.hidden = true; els.spin.disabled = true; setSpinLabel("🧧 QUAY NGAY"); $("#luckBadge").hidden = true;
   if (!isConfigured()) return setGreeting("⚙️ Chưa cấu hình Firebase. Hãy dán config vào <b style='font:700 1rem Lora'>firebase-config.js</b>.", true);
   if (!token) return setGreeting("Link không hợp lệ, vui lòng xin link mới từ chủ nhà 🧧", true);
   if (invite === undefined) return setGreeting("Đang tải lì xì của bạn...");
   if (invite === null) return setGreeting("Link không hợp lệ, vui lòng xin link mới từ chủ nhà 🧧", true);
-  if (invite.used) {
-    setSpinLabel("ĐÃ QUAY RỒI");
-    if (invite.prizeLabel) {
-      setGreeting(`Bạn đã quay lì xì rồi, <b>${esc(invite.name)}</b>!`);
-      els.resultAmount.textContent = invite.prizeLabel; els.resultCard.hidden = false;
-      if (!spinning) restOn(Number(invite.prize) || 0);
-    } else setGreeting("Lượt quay của bạn đang được xử lý. Nếu chờ lâu, hãy báo chủ nhà nhé!", true);
-    return;
+  const inv = invite, last = inv.results[inv.results.length - 1];
+  if (inv.results.length) {
+    els.resultList.innerHTML = inv.results.map((r) => `<li><span class="who">${esc(r.who || "")}</span><b class="what">${esc(r.label)}</b></li>`).join("");
+    els.resultCard.hidden = false;
+    if (!spinning) restOnResult(last);
   }
-  setGreeting(`Chào <b>${esc(invite.name)}</b>!<br />Chúc mừng năm mới 🎊`);
-  loadMg(); setSpinLabel(needMg() ? "🎋 BẮT ĐẦU HỘI XUÂN" : "🧧 QUAY NGAY"); updateBadge();
+  if (inv.pending) { setSpinLabel("ĐANG XỬ LÝ"); return setGreeting("Lượt quay đang được xử lý. Nếu chờ lâu, hãy báo chủ nhà nhé!", true); }
+  if (inv.spinsLeft === 0) { setSpinLabel("ĐÃ QUAY XONG"); return setGreeting(`Bạn đã quay lì xì rồi, <b>${esc(inv.name)}</b>!`); }
+  if (inv.legacy) return setGreeting("Link này được tạo từ phiên bản cũ. Hãy xin link mới từ chủ nhà 🧧", true);
+  if (isExpired()) { setSpinLabel("HẾT HẠN"); return setGreeting("⏰ Link đã hết hạn.<br />Hãy nhờ chủ nhà gửi link mới nhé!", true); }
+  const idx = inv.results.length, total = idx + inv.spinsLeft;
+  const exp = inv.expiresAt ? `<br /><small>⏳ Hết hạn lúc ${fmtTime(inv.expiresAt)}</small>` : "";
+  setGreeting(total > 1
+    ? `Đến lượt <b>${esc(whoAt(idx))}</b>!<br />Lượt ${idx + 1} / ${total} 🎊${exp}`
+    : `Chào <b>${esc(inv.name)}</b>!<br />Chúc mừng năm mới 🎊${exp}`);
+  setSpinLabel(needMg() ? "🎋 BẮT ĐẦU HỘI XUÂN" : "🧧 QUAY NGAY"); updateBadge();
   els.spin.disabled = false;
 }
 
+/* ---------- Bảng xếp hạng ---------- */
+function syncBoard() {
+  const box = $("#board"), show = boardOn && !!invite;
+  box.hidden = !show;
+  if (!show) { if (unsubBoard) { unsubBoard(); unsubBoard = null; } return; }
+  if (unsubBoard || !db) return;
+  unsubBoard = onValue(query(ref(db, "leaderboard"), orderByChild("prize"), limitToLast(10)), (snap) => {
+    const rows = []; snap.forEach((ch) => { rows.push(ch.val()); }); rows.reverse();
+    renderBoard(rows);
+  });
+}
+function renderBoard(rows) {
+  const medal = ["🥇", "🥈", "🥉"];
+  $("#boardList").innerHTML = rows.length
+    ? rows.map((r, i) => `<li style="--i:${i * 0.05}s"><span class="rk">${medal[i] || i + 1}</span><span class="nm">${esc(r.name)}</span><span class="am">${fmt(r.prize)}</span></li>`).join("")
+    : `<div class="board-empty">Chưa có ai trúng, hãy là người đầu tiên! 🎯</div>`;
+}
+
 /* ====================== Chọn giải & giao dịch ====================== */
-function pickPrize(list, remaining, luck = 0) {
-  // may mắn (0–3) chỉ nghiêng nhẹ tỷ lệ: ô ≥ 50K tăng tối đa x1.75, ô "may mắn" giảm tối đa 90%
-  const adj = (p) => (p.value === 0 ? Math.max(0.1, 1 - 0.3 * luck) : p.value >= 50000 ? 1 + 0.25 * luck : 1);
-  const eligible = list.map((p, i) => ({ ...p, i, weight: p.weight * adj(p) })).filter((p) => p.value <= remaining && p.weight > 0);
+function pickPrize(list, remaining, luck = 0, noExtra = false) {
+  // may mắn (0–3) chỉ nghiêng nhẹ tỷ lệ: ô tiền ≥ 50K tăng tối đa x1.75, ô "may mắn" giảm tối đa 90%
+  const adj = (p) => (p.type === "none" ? Math.max(0.1, 1 - 0.3 * luck) : p.type === "money" && p.value >= 50000 ? 1 + 0.25 * luck : 1);
+  const all = list.map((p, i) => ({ ...p, i, weight: p.weight * adj(p) }));
+  const eligible = all.filter((p) => p.weight > 0 && (p.type !== "money" || p.value <= remaining) && !(noExtra && p.type === "extra"));
   if (eligible.length) {
     let r = Math.random() * eligible.reduce((a, p) => a + p.weight, 0);
     for (const p of eligible) if ((r -= p.weight) < 0) return p;
     return eligible[eligible.length - 1];
   }
-  const zeros = list.map((p, i) => ({ ...p, i })).filter((p) => p.value === 0);
-  return zeros[(Math.random() * zeros.length) | 0];
+  const safe = all.filter((p) => p.type === "none");
+  return safe[(Math.random() * safe.length) | 0];
 }
 
-let db, inviteRef, settingsRef;
+let db, inviteRef, playRef, settingsRef;
 
 async function spin() {
-  if (spinning || !invite || invite.used || needMg()) return;
+  if (spinning || !canSpin() || needMg()) return;
   spinning = true; els.spin.disabled = true; setSpinLabel("ĐANG XỬ LÝ...", true);
   Sound.start();
-  const claimId = Math.random().toString(36).slice(2);
-  let prize = null;
+  const claimId = Math.random().toString(36).slice(2), idx = invite.results.length, who = whoAt(idx), luck = mg.luck || 0;
+  let prize = null, claimed = false, recorded = false;
   try {
-    // 1) Chiếm lượt quay (nguyên tử): used false → true. F5 / bấm 2 lần / 2 thiết bị đều không quay lại được.
-    const claim = await runTransaction(inviteRef, (cur) => {
+    // 1) Chiếm lượt (nguyên tử): trừ 1 lượt và đặt dấu "đang quay". Bấm 2 lần / F5 / 2 thiết bị đều không quay được lượt thứ hai.
+    const claim = await runTransaction(playRef, (cur) => {
       if (cur === null) return cur;
-      if (cur.used) return; // abort
-      return { ...cur, used: true, usedAt: Date.now(), claim: claimId, luck: mg.luck || 0, fortune: mg.title || null };
+      if (cur.pending || (Number(cur.spinsLeft) || 0) < 1) return; // abort
+      if (invite.expiresAt && Date.now() > invite.expiresAt) return; // hết hạn
+      return { ...cur, spinsLeft: Number(cur.spinsLeft) - 1, pending: claimId };
     });
-    if (!claim.committed || claim.snapshot.val()?.claim !== claimId) {
-      spinning = false; render(); return; // đã bị dùng ở nơi khác → listener sẽ cập nhật UI
+    if (!claim.committed || claim.snapshot.val()?.pending !== claimId) {
+      spinning = false; render(); return; // đã bị dùng ở nơi khác / hết hạn → listener cập nhật UI
     }
+    claimed = true;
 
-    // 2) Chọn giải theo tỷ lệ, trừ quỹ nguyên tử; nếu quỹ vừa đổi thì chọn lại.
+    // 2) Chọn giải theo tỷ lệ; ô tiền thì trừ quỹ nguyên tử, nếu quỹ vừa đổi thì chọn lại.
+    const extras = invite.results.filter((r) => r.type === "extra").length;
     for (let attempt = 0; attempt < 6 && !prize; attempt++) {
       const s = (await get(settingsRef)).val() || {};
       const list = normalizePrizes(s.prizes);
       const remaining = Number(s.remainingBudget) || 0;
-      const pick = pickPrize(list, remaining, mg.luck || 0);
-      if (pick.value === 0) { prize = { ...pick, list }; break; }
+      const pick = pickPrize(list, remaining, luck, extras >= 2);
+      if (pick.type !== "money") { prize = { ...pick, list }; break; }
       const tx = await runTransaction(ref(db, "settings/remainingBudget"), (cur) => {
         if (cur === null) return cur;
         if (typeof cur !== "number" || cur < pick.value) return; // abort: không đủ quỹ
@@ -504,22 +566,28 @@ async function spin() {
     }
     if (!prize) { // fallback an toàn
       const list = normalizePrizes((await get(ref(db, "settings/prizes"))).val());
-      const z = list.findIndex((p) => p.value === 0);
-      prize = { value: 0, i: z, list };
+      prize = { type: "none", value: 0, label: "", i: list.findIndex((p) => p.type === "none"), list };
     }
 
-    // 3) Ghi kết quả và quay đến đúng ô
+    // 3) Ghi kết quả (và cộng lượt nếu trúng "Quay thêm"), rồi quay đến đúng ô
     prizes = prize.list; lastIdx = indexUnderPointer();
-    const label = labelOf(prize.value);
-    await update(inviteRef, { prize: prize.value, prizeLabel: label, status: "done" });
+    const res = { who, type: prize.type, prize: prize.type === "money" ? prize.value : 0, label: prizeText(prize), luck, ...(mg.title ? { fortune: mg.title } : {}), at: Date.now() };
+    const done = await runTransaction(playRef, (cur) => {
+      if (!cur || cur.pending !== claimId) return;
+      return { ...cur, results: [...toArr(cur.results), res], pending: null, spinsLeft: (Number(cur.spinsLeft) || 0) + (res.type === "extra" ? 1 : 0) };
+    });
+    if (!done.committed) throw new Error("Không ghi được kết quả");
+    recorded = true;
+    rawInvite = { ...rawInvite, play: done.snapshot.val() }; invite = normInvite(rawInvite);
+    if (boardOn && res.prize > 0) push(ref(db, "leaderboard"), { name: who, prize: res.prize, label: res.label, at: res.at }).catch(() => {});
     setSpinLabel("ĐANG QUAY...", true); ledMode = "spin"; els.stage.classList.add("spinning");
     await animateTo(prize.i);
     spinning = false; ledMode = "idle"; els.stage.classList.remove("spinning");
-    showResult(prize.value, label);
+    showResult(res);
   } catch (err) {
     console.error(err);
-    // chưa chốt giải thì trả lại lượt
-    if (!prize) await runTransaction(inviteRef, (cur) => (cur && cur.claim === claimId && !cur.prizeLabel ? { ...cur, used: false, usedAt: null, claim: null } : cur)).catch(() => {});
+    // chưa chốt kết quả thì trả lại lượt
+    if (claimed && !recorded) await runTransaction(playRef, (cur) => (cur && cur.pending === claimId ? { ...cur, spinsLeft: (Number(cur.spinsLeft) || 0) + 1, pending: null } : cur)).catch(() => {});
     spinning = false; ledMode = "idle"; els.stage.classList.remove("spinning");
     setGreeting("Có lỗi kết nối, vui lòng thử lại!", true);
     setTimeout(render, 2500);
@@ -527,33 +595,37 @@ async function spin() {
 }
 
 /* ====================== Kết quả: mở phong bao ====================== */
-function countUp(value, label) {
-  if (!value) { els.modalAmount.textContent = label; return; }
+function countUp(res) {
+  els.modalAmount.classList.toggle("txt", res.type !== "money" || String(res.label).length > 12);
+  if (res.type !== "money" || !res.prize) { els.modalAmount.textContent = res.label; return; }
   const t0 = performance.now(), D = 1300;
   (function f(now) {
     const p = Math.min(1, (now - t0) / D);
-    els.modalAmount.textContent = p < 1 ? fmt(Math.round(value * (1 - Math.pow(1 - p, 3)))) : label;
+    els.modalAmount.textContent = p < 1 ? fmt(Math.round(res.prize * (1 - Math.pow(1 - p, 3)))) : res.label;
     if (p < 1) requestAnimationFrame(f);
   })(t0);
 }
 
-function openReveal(value, label, fresh) {
+const REVEAL_TITLES = { money: "Chúc mừng bạn nhận được", none: "Lộc may mắn đang chờ bạn", fun: "Nhiệm vụ vui dành cho bạn 🎁", extra: "Bạn được quay thêm một lượt! ✨" };
+function openReveal(res, fresh) {
   els.envelope.classList.remove("open");
-  els.modalTitle.textContent = value ? "Chúc mừng bạn nhận được" : "Lộc may mắn đang chờ bạn";
+  els.modalTitle.textContent = REVEAL_TITLES[res.type] || REVEAL_TITLES.money;
+  $("#modalClose").textContent = !fresh ? "Đóng 🧧" : res.type === "extra" ? "Quay tiếp nào 🎡" : invite && invite.spinsLeft > 0 ? "Lượt tiếp theo ➜" : "Nhận lộc 🎉";
   els.modalAmount.textContent = ""; currentWish = invite?.wish ? invite.wish : WISHES[(Math.random() * WISHES.length) | 0];
   els.modalWish.textContent = "“" + currentWish + "”";
   els.modalBg.classList.add("open");
   setTimeout(() => { els.envelope.classList.add("open"); if (fresh) Sound.win(); }, 500);
-  setTimeout(() => { countUp(value, label); if (fresh && value) celebrate(value); }, 1250);
+  setTimeout(() => { countUp(res); if (fresh && res.type !== "none") celebrate(res); }, 1250);
 }
 
-function showResult(value, label) {
-  openReveal(value, label, true);
+function showResult(res) {
+  openReveal(res, true);
   ledMode = "win"; setTimeout(() => { if (!spinning) ledMode = "idle"; }, 4000);
   render();
 }
 
-function celebrate(value) {
+function celebrate(res) {
+  const value = res.type === "money" ? res.prize : 0;
   const tier = value >= 200000 ? 3 : value >= 50000 ? 2 : 1;
   buzz([60, 40, 60, 40, 160]);
   if (fxOn) for (let i = 0; i < 3 + tier * 2; i++) {
@@ -562,7 +634,7 @@ function celebrate(value) {
   if (typeof confetti !== "function") return;
   const colors = ["#ffe08a", "#f5b83d", "#ff4d4d", "#ffffff", "#ffb7c5"];
   let shapes;
-  try { shapes = [confetti.shapeFromText({ text: "🧧", scalar: 2 }), confetti.shapeFromText({ text: "🌸", scalar: 2 }), "circle", "square"]; } catch (_) { shapes = undefined; }
+  try { shapes = [confetti.shapeFromText({ text: res.type === "fun" ? "🎁" : "🧧", scalar: 2 }), confetti.shapeFromText({ text: res.type === "extra" ? "✨" : "🌸", scalar: 2 }), "circle", "square"]; } catch (_) { shapes = undefined; }
   confetti({ particleCount: 90 + tier * 40, spread: 100, origin: { y: 0.6 }, colors, shapes, scalar: 1.6, zIndex: 70 });
   const end = Date.now() + 1400 + tier * 600;
   (function loop() {
@@ -595,7 +667,7 @@ function drawLantern(ctx, x, y, s) {
   ctx.fillStyle = "#f5b83d"; ctx.fillRect(x - 24 * s, y - 4 * s, 48 * s, 10 * s); ctx.fillRect(x - 24 * s, y + 96 * s, 48 * s, 10 * s);
   ctx.fillRect(x - 2 * s, y + 106 * s, 4 * s, 40 * s);
 }
-async function buildShareImage(name, label, text) {
+async function buildShareImage(name, label, text, type = "money") {
   try { await Promise.all(['800 100px "Noto Serif Display"', '400 100px "Great Vibes"', '500 40px "Lora"'].map((f) => document.fonts.load(f))); } catch (_) {}
   const Wd = 1080, Ht = 1350, cv = document.createElement("canvas"); cv.width = Wd; cv.height = Ht;
   const c = cv.getContext("2d");
@@ -633,10 +705,15 @@ async function buildShareImage(name, label, text) {
   c.shadowColor = "rgba(0,0,0,.5)"; c.shadowBlur = 40; c.shadowOffsetY = 14;
   c.fillStyle = card; c.beginPath(); c.roundRect(cx, cy, cw, ch, 36); c.fill(); c.shadowBlur = 0; c.shadowOffsetY = 0;
   c.strokeStyle = "#fff0b0"; c.lineWidth = 5; c.stroke();
-  c.fillStyle = "#6b0a12"; c.font = '700 38px "Lora", sans-serif'; c.fillText(label === "Chúc may mắn" ? "Lộc may mắn đang chờ bạn" : "đã nhận được lì xì", Wd / 2, cy + 85);
+  c.fillStyle = "#6b0a12"; c.font = '700 38px "Lora", sans-serif'; c.fillText({ money: "đã nhận được lì xì", none: "Lộc may mắn đang chờ bạn", fun: "nhận nhiệm vụ vui 🎁", extra: "được quay thêm một lượt ✨" }[type] || "đã nhận được lì xì", Wd / 2, cy + 85);
   let aSize = 170; c.font = `900 ${aSize}px "Noto Serif Display", serif`;
-  while (c.measureText(label).width > cw - 80 && aSize > 60) { aSize -= 8; c.font = `900 ${aSize}px "Noto Serif Display", serif`; }
-  c.fillStyle = "#a30f1a"; c.shadowColor = "rgba(255,255,255,.7)"; c.shadowOffsetY = 4; c.fillText(label, Wd / 2, cy + 235); c.shadowOffsetY = 0; c.shadowColor = "transparent";
+  while (c.measureText(label).width > cw - 80 && aSize > 90) { aSize -= 8; c.font = `900 ${aSize}px "Noto Serif Display", serif`; }
+  c.fillStyle = "#a30f1a"; c.shadowColor = "rgba(255,255,255,.7)"; c.shadowOffsetY = 4;
+  if (c.measureText(label).width > cw - 80) { // nhãn dài (việc vui): xuống dòng
+    c.font = '800 70px "Noto Serif Display", serif';
+    wrapLines(c, label, cw - 80).slice(0, 2).forEach((l, k) => c.fillText(l, Wd / 2, cy + 200 + k * 80));
+  } else c.fillText(label, Wd / 2, cy + 235);
+  c.shadowOffsetY = 0; c.shadowColor = "transparent";
 
   // lời chúc
   c.fillStyle = "#ffe9b0"; c.font = 'italic 500 40px "Lora", sans-serif';
@@ -648,13 +725,15 @@ async function buildShareImage(name, label, text) {
   return new Promise((res) => cv.toBlob(res, "image/png"));
 }
 async function shareResult() {
-  if (!invite || !invite.prizeLabel) return;
+  const r = invite?.results?.[invite.results.length - 1];
+  if (!r) return;
+  const who = r.who || invite.name;
   toast("Đang tạo ảnh... 🎨");
   try {
-    const blob = await buildShareImage(invite.name, invite.prizeLabel, currentWish || invite.wish || WISHES[0]);
+    const blob = await buildShareImage(who, r.label, currentWish || invite.wish || WISHES[0], r.type);
     const file = new File([blob], "li-xi-tet-2027.png", { type: "image/png" });
     if (navigator.canShare && navigator.canShare({ files: [file] })) {
-      try { await navigator.share({ files: [file], title: "Lì xì Tết 2027", text: `${invite.name} vừa nhận ${invite.prizeLabel} lì xì Tết 2027! 🧧` }); return; }
+      try { await navigator.share({ files: [file], title: "Lì xì Tết 2027", text: `${who}: ${r.label} - Lì xì Tết 2027! 🧧` }); return; }
       catch (e) { if (e.name === "AbortError") return; }
     }
     const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "li-xi-tet-2027.png";
@@ -689,17 +768,20 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const starStr = (n, max) => "★".repeat(n) + "☆".repeat(max - n);
 
 let mg = { done: false, luck: 0 }, mgFor = null;
-const mgKey = () => "tetMg:" + token;
-const needMg = () => !!invite && !invite.used && invite.minigames !== false && !mg.done;
+const mgKey = () => "tetMg:" + token + ":" + (invite ? invite.results.length : 0);
+const needMg = () => {
+  if (!invite || !canSpin() || invite.minigames === false) return false;
+  loadMg(); return !mg.done;
+};
 function loadMg() {
-  if (mgFor === token) return; mgFor = token;
+  const k = mgKey(); if (mgFor === k) return; mgFor = k;
   try { mg = JSON.parse(localStorage.getItem(mgKey())) || { done: false, luck: 0 }; } catch (_) { mg = { done: false, luck: 0 }; }
 }
 const mgBg = $("#mgBg"), mgBox = $("#mgBox");
 
 function updateBadge() {
   const b = $("#luckBadge");
-  const show = mg.done && invite && !invite.used && (mg.luck || mg.title);
+  const show = mg.done && canSpin() && (mg.luck || mg.title);
   b.hidden = !show;
   if (show) b.innerHTML = `🍀 May mắn <b>${"✨".repeat(mg.luck) || "–"}</b>${mg.title ? ` · Quẻ <b>${mg.title}</b>` : ""}`;
 }
@@ -848,7 +930,7 @@ function applyFx() { document.body.classList.toggle("nofx", !fxOn); }
 
 function initUI() {
   $("#modalClose").onclick = () => els.modalBg.classList.remove("open");
-  $("#reviewBtn").onclick = () => { Sound.start(); openReveal(Number(invite?.prize) || 0, invite?.prizeLabel || "", false); };
+  $("#reviewBtn").onclick = () => { Sound.start(); const r = invite?.results?.[invite.results.length - 1]; if (r) openReveal(r, false); };
   els.spin.onclick = () => (needMg() ? openMg() : spin());
   $("#shareBtn").onclick = shareResult; $("#shareBtn2").onclick = shareResult;
 
@@ -874,12 +956,14 @@ function connect() {
   settingsRef = ref(db, "settings");
   onValue(settingsRef, (snap) => {
     const s = snap.val() || {};
-    if (!spinning) { prizes = normalizePrizes(s.prizes); lastIdx = indexUnderPointer(); }
+    boardOn = !!s.leaderboardOn;
+    if (!spinning) { prizes = normalizePrizes(s.prizes); lastIdx = indexUnderPointer(); render(); } else syncBoard();
   });
   if (!token) return;
-  inviteRef = ref(db, "invites/" + token.replace(/[.#$\[\]\/]/g, ""));
+  const tok = token.replace(/[.#$\[\]\/]/g, "");
+  inviteRef = ref(db, "invites/" + tok); playRef = ref(db, "invites/" + tok + "/play");
   onValue(inviteRef, (snap) => {
-    invite = snap.val();
+    rawInvite = snap.val(); invite = normInvite(rawInvite);
     if (!spinning) render();
   }, () => { invite = null; render(); });
 }

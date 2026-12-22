@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <meta name="theme-color" content="#7a0b14" />
   <title>Vòng Quay Lì Xì Tết 2027</title>
-  <link rel="stylesheet" href="style.css?v=12" />
+  <link rel="stylesheet" href="style.css?v=14" />
 </head>
 <body class="player">
   <!-- Hoa mai: dùng lại nhiều lần trong cành mai -->
@@ -84,10 +84,15 @@
     <div id="luckBadge" class="luck-badge glass rise" hidden></div>
 
     <div id="resultCard" class="glass result-card" hidden>
-      <div>Bạn đã nhận được</div>
-      <span class="amount gold-text" id="resultAmount"></span>
+      <div class="rc-title">Kết quả của bạn</div>
+      <ul id="resultList" class="result-list"></ul>
       <div class="row" style="justify-content:center"><button class="btn-ghost" id="reviewBtn">Mở lại phong bao 🧧</button><button class="btn-ghost" id="shareBtn2">📤 Khoe lì xì</button></div>
     </div>
+
+    <section id="board" class="glass board" hidden>
+      <h3 class="board-title">🏆 Bảng vàng may mắn</h3>
+      <ol id="boardList" class="board-list"></ol>
+    </section>
   </main>
 
   <!-- Cài đặt nhanh -->
@@ -128,6 +133,6 @@
   <div class="toast" id="toast"></div>
 
   <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
-  <script type="module" src="game.js?v=10"></script>
+  <script type="module" src="game.js?v=11"></script>
 </body>
 </html>

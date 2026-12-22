@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta name="robots" content="noindex,nofollow" />
   <title>Quản trị · Lì Xì Tết 2027</title>
-  <link rel="stylesheet" href="style.css?v=12" />
+  <link rel="stylesheet" href="style.css?v=14" />
 </head>
 <body class="player admin">
   <canvas id="amb"></canvas>
@@ -45,8 +45,12 @@
     <section class="glass section">
       <h2>🧧 Tạo link quay cho người nhận</h2>
       <div class="row">
-        <input type="text" id="inviteName" placeholder="Tên người nhận (vd: Bé Bống)" maxlength="40" />
+        <input type="text" id="inviteName" placeholder="Tên người nhận. Nhiều bé dùng chung link: Bống, Na, Tí" maxlength="120" />
         <button class="btn" id="createBtn">Tạo link</button>
+      </div>
+      <div class="row" style="margin-top:10px">
+        <label class="hint" style="display:flex;gap:6px;align-items:center;margin:0;white-space:nowrap">🎡 Số lượt <input type="number" id="inviteSpins" min="1" max="20" placeholder="tự động" style="width:92px;min-width:0;flex:none" /></label>
+        <label class="hint" style="display:flex;gap:6px;align-items:center;margin:0;white-space:nowrap">⏰ Hết hạn <input type="datetime-local" id="inviteExp" style="flex:none;min-width:0;padding:8px 10px;border-radius:10px;border:1px solid var(--glass-border);background:rgba(0,0,0,.25);color:#fff;font:inherit;color-scheme:dark" /></label>
       </div>
       <div class="row" style="margin-top:10px">
         <label class="hint" style="display:flex;gap:6px;align-items:center;margin:0;white-space:nowrap"><input type="checkbox" id="inviteMg" checked style="accent-color:#f5b83d" /> 🎋 Trò mở màn</label>
@@ -56,7 +60,7 @@
         <div id="linkText"></div>
         <div class="row" style="margin-top:10px">
           <button class="btn small" id="copyBtn">Copy link</button>
-          <span class="hint" id="linkHint">Gửi qua Zalo / Messenger. Mỗi link chỉ quay được 1 lần.</span>
+          <span class="hint" id="linkHint">Gửi qua Zalo / Messenger. Link quay đủ số lượt sẽ tự khóa.</span>
         </div>
       </div>
     </section>
@@ -74,11 +78,23 @@
       <h2>🎯 Ô giải thưởng &amp; tỷ lệ %</h2>
       <div id="prizeRows"></div>
       <div class="row" style="margin-top:8px">
-        <button class="btn small" id="addPrize">+ Thêm ô</button>
+        <button class="btn small" id="addPrize">+ Ô tiền</button>
+        <button class="btn small" id="addFun">+ Việc vui 🎁</button>
+        <button class="btn small" id="addExtra">+ Quay thêm ✨</button>
         <button class="btn" id="savePrizes">Lưu tỷ lệ</button>
         <span class="hint" id="prizeSum"></span>
       </div>
-      <p class="hint">Giá trị 0 = ô "Chúc may mắn". Tỷ lệ được chuẩn hoá tự động; ô vượt quá số dư sẽ tự bị loại khi quay. Cần 2–12 ô.</p>
+      <p class="hint">Loại ô: <b>Tiền</b> (trừ quỹ), <b>Việc vui</b> (vd "Hôn mẹ một cái", không tốn quỹ), <b>Quay thêm</b> (+1 lượt, tối đa 2 lần mỗi link), <b>May mắn</b> (ô dự phòng khi hết quỹ). Tỷ lệ được chuẩn hoá tự động; ô tiền vượt số dư sẽ tự bị loại khi quay. Cần 2–12 ô.</p>
+    </section>
+
+    <section class="glass section">
+      <h2>🏆 Bảng xếp hạng may mắn</h2>
+      <div class="row">
+        <label class="hint" style="display:flex;gap:8px;align-items:center;margin:0"><input type="checkbox" id="boardToggle" style="accent-color:#f5b83d;width:18px;height:18px" /> Hiển thị bảng xếp hạng cho người chơi</label>
+        <button class="btn danger small" id="boardClear">Xóa bảng</button>
+        <span class="hint" id="boardCount"></span>
+      </div>
+      <p class="hint">Bảng hiện top 10 lượt trúng tiền cao nhất, cập nhật realtime. Lưu ý: bảng hiện <b>tên người nhận</b>, chỉ nên bật khi cả nhà đồng ý.</p>
     </section>
 
     <section class="glass section">
@@ -88,7 +104,7 @@
       </div>
       <div class="table-scroll">
         <table>
-          <thead><tr><th>Tên</th><th>Trúng</th><th>Thời gian</th><th>Trạng thái</th><th></th></tr></thead>
+          <thead><tr><th>Tên</th><th>Kết quả</th><th>Lượt</th><th>Thời gian</th><th>Trạng thái</th><th></th></tr></thead>
           <tbody id="rows"></tbody>
         </table>
       </div>
@@ -97,6 +113,6 @@
 
   <div class="toast" id="toast"></div>
   <script type="module" src="ambient.js?v=1"></script>
-  <script type="module" src="admin.js?v=10"></script>
+  <script type="module" src="admin.js?v=11"></script>
 </body>
 </html>

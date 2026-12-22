@@ -279,7 +279,10 @@ th { color: var(--gold-300); font-weight: 500; font-size: 0.78rem; text-transfor
 .badge.new { background: rgba(255, 224, 138, 0.2); color: var(--gold-300); }
 .badge.pending { background: rgba(255, 140, 80, 0.25); color: #ffc09a; }
 .hint { font-size: 0.8rem; opacity: 0.75; margin-top: 8px; }
-.prize-row { display: grid; grid-template-columns: 1fr 1fr 70px 40px; gap: 8px; align-items: center; margin-bottom: 8px; }
+.prize-row { display: grid; grid-template-columns: 132px 1fr 76px 52px 40px; gap: 8px; align-items: center; margin-bottom: 8px; }
+.prize-row input, .prize-row select { min-width: 0; }
+.prize-row select { padding: 10px 8px; border-radius: 12px; border: 1px solid var(--glass-border); background: rgba(0, 0, 0, 0.3); color: #fff; font: 500 0.9rem inherit; font-family: inherit; color-scheme: dark; }
+@media (max-width: 620px) { .prize-row { grid-template-columns: 1fr 1fr 60px; } .prize-row .hint, .prize-row .btn { justify-self: start; } }
 .toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); z-index: 200; padding: 10px 20px; border-radius: 999px; background: #1e1e1e; color: #fff; font-size: 0.9rem; opacity: 0; transition: opacity 0.25s; pointer-events: none; }
 .toast.show { opacity: 1; }
 
@@ -426,3 +429,28 @@ body { font-weight: 500; }
   filter: drop-shadow(0 2px 5px rgba(60, 0, 0, 0.55)) drop-shadow(0 0 12px rgba(255, 190, 70, 0.35));
 }
 .fortune .f-tier { filter: none; }
+
+/* ---------- Kết quả nhiều lượt + bảng xếp hạng ---------- */
+.result-card .rc-title { font-size: 0.9rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--gold-300); }
+.result-list { list-style: none; margin: 8px 0 12px; display: grid; gap: 6px; }
+.result-list li { display: flex; justify-content: space-between; gap: 12px; align-items: baseline; padding: 6px 12px; border-radius: 12px; background: rgba(0, 0, 0, 0.2); text-align: left; }
+.result-list .who { color: #ffe9b0; font-size: 0.92rem; }
+.result-list .what { font-family: "Noto Serif Display", serif; font-weight: 800; font-size: 1.15rem; color: var(--gold-300); text-align: right; }
+.result-list li:only-child { justify-content: center; background: none; }
+.result-list li:only-child .who { display: none; }
+.result-list li:only-child .what { font-size: 2rem; text-align: center; }
+.env-card .amount.txt { font-size: 1.5rem; line-height: 1.3; padding: 0 4px; }
+.greeting small { font-size: 0.78rem; opacity: 0.85; }
+
+.board { margin: 22px auto 0; padding: 16px 16px 12px; text-align: left; }
+.board-title { font: 800 1.15rem "Noto Serif Display", serif; color: var(--gold-300); text-align: center; margin-bottom: 10px; }
+.board-list { list-style: none; display: grid; gap: 6px; }
+.board-list li { display: grid; grid-template-columns: 34px 1fr auto; gap: 8px; align-items: center; padding: 8px 12px; border-radius: 12px; background: rgba(0, 0, 0, 0.22); animation: rise 0.6s cubic-bezier(0.22, 1, 0.36, 1) both; animation-delay: var(--i, 0s); }
+.board-list li:nth-child(1) { background: linear-gradient(90deg, rgba(255, 214, 110, 0.32), rgba(0, 0, 0, 0.22)); border: 1px solid rgba(255, 224, 138, 0.6); }
+.board-list .rk { font-size: 1.25rem; text-align: center; }
+.board-list .nm { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.board-list .am { font-family: "Noto Serif Display", serif; font-weight: 800; color: var(--gold-300); }
+.board-empty { text-align: center; opacity: 0.8; padding: 6px 0 10px; font-size: 0.92rem; }
+
+/* thuộc tính hidden luôn thắng các display khác */
+[hidden] { display: none !important; }
