@@ -1,5 +1,6 @@
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import { initDatePick } from "./datepick.js?v=1";
+import { initBulk, showQr } from "./bulk.js?v=1";
 import { getDatabase, ref, onValue, set, update, remove } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
 import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import { firebaseConfig, isConfigured } from "./firebase-config.js?v=4";
@@ -92,6 +93,7 @@ function start() {
 
   renderPrizes();
   initDatePick($("#inviteExp"));
+  initBulk({ db, ref, update, linkFor, makeToken, copy, toast, esc, fmtTime });
   $("#createBtn").onclick = createInvite;
   $("#inviteName").addEventListener("keydown", (e) => e.key === "Enter" && createInvite());
   $("#copyBtn").onclick = () => copy(lastLink);
@@ -228,6 +230,8 @@ function renderRows() {
     if (!it.done && !it.legacy) {
       const c = document.createElement("button"); c.className = "btn small"; c.textContent = "Copy link";
       c.onclick = () => copy(linkFor(it.token)); cell.appendChild(c);
+      const q = document.createElement("button"); q.className = "btn small"; q.style.marginLeft = "6px"; q.textContent = "QR"; q.title = "Hiện mã QR";
+      q.onclick = () => { try { showQr(v.name, linkFor(it.token)); } catch (e) { toast(e.message); } }; cell.appendChild(q);
     }
     const d = document.createElement("button"); d.className = "btn danger small"; d.style.marginLeft = "6px"; d.textContent = "Xóa";
     d.onclick = async () => { if (confirm("Xóa link của " + v.name + "? Link sẽ không còn dùng được.")) await remove(ref(db, "invites/" + it.token)); };

@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta name="robots" content="noindex,nofollow" />
   <title>Quản trị · Lì Xì Tết 2027</title>
-  <link rel="stylesheet" href="style.css?v=18" />
+  <link rel="stylesheet" href="style.css?v=19" />
 </head>
 <body class="player admin">
   <canvas id="amb"></canvas>
@@ -63,6 +63,22 @@
           <span class="hint" id="linkHint">Gửi qua Zalo / Messenger. Link quay đủ số lượt sẽ tự khóa.</span>
         </div>
       </div>
+
+      <details class="bulk" id="bulkBox">
+        <summary>📋 Tạo hàng loạt + mã QR</summary>
+        <p class="hint" style="margin:8px 0">Mỗi dòng là một link. Nhiều bé dùng chung một link: <b>Bống, Na, Tí</b>. Muốn đặt số lượt riêng: <b>Ông nội | 3</b>. Các tuỳ chọn <i>Hết hạn</i> và <i>Trò mở màn</i> ở trên áp dụng cho cả loạt; dòng không ghi số lượt sẽ lấy bằng số bé trong dòng.</p>
+        <textarea id="bulkNames" rows="6" placeholder="Bác Hai&#10;Cô Ba | 2&#10;Bống, Na, Tí&#10;Anh Minh"></textarea>
+        <div class="row" style="margin-top:10px"><button class="btn" id="bulkBtn">Tạo hàng loạt</button><span class="hint" id="bulkCount"></span></div>
+        <div class="glass link-box show" id="bulkOut" hidden>
+          <h3 id="bulkTitle" style="margin-bottom:10px"></h3>
+          <div class="row" style="margin-bottom:12px">
+            <button class="btn small" id="bulkCopyAll">Copy tất cả</button>
+            <button class="btn small" id="bulkCsv">⬇ Tải CSV</button>
+            <button class="btn small" id="bulkPrint">🖨 In thẻ QR</button>
+          </div>
+          <div class="bulk-list" id="bulkList"></div>
+        </div>
+      </details>
     </section>
 
     <section class="glass section">
@@ -112,7 +128,8 @@
   </main>
 
   <div class="toast" id="toast"></div>
+  <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
   <script type="module" src="ambient.js?v=1"></script>
-  <script type="module" src="admin.js?v=14"></script>
+  <script type="module" src="admin.js?v=15"></script>
 </body>
 </html>
